@@ -73,7 +73,7 @@ html{max-width:100%;overflow-x:hidden}body{max-width:100%;overflow-x:hidden}img,
 </main>
 <script>
 const ids=["fullName","jobTitle","email","phone","location","summary","skills","languages"];
-let experienceItems=[{id:1,title:"",company:"",from:"",to:"",description:""}],nextExperienceId=2;
+let experienceItems=[],nextExperienceId=1;
 let educationItems=[{id:1,degree:"",field:"",institution:"",from:"",to:"",present:false}],nextEducationId=2;
 const $=id=>document.getElementById(id);
 const en={pageTitle:"CV Builder",pageSub:"Create a clear, professional CV and print it or save it as a PDF. No account required.",formTitle:"Your information",formHint:"Fill in the sections below. Your preview updates as you type.",personalLabel:"Personal details",nameLabel:"Full name",jobLabel:"Professional title",emailLabel:"Email",phoneLabel:"Phone",locationLabel:"Location",summaryLabel:"Professional summary",summaryHelp:"A short introduction",experienceLabel:"Work experience",experienceHelp:"Add each job separately, starting with your most recent.",experienceAdd:"＋ Add Experience",experienceDelete:"Delete",experienceTitleLabel:"Job title",experienceTitlePlaceholder:"e.g. Customer Service Advisor",companyLabel:"Company / Employer",companyPlaceholder:"e.g. Airtel Rwanda",descriptionLabel:"Job description",descriptionPlaceholder:"Describe your responsibilities, achievements and impact.",educationLabel:"Education",educationHelp:"Add each qualification separately, starting with your most recent.",educationAdd:"＋ Add Education",educationDelete:"Delete",degreeLabel:"Degree / Certificate",degreePlaceholder:"e.g. A2 Certificate",fieldLabel:"Field of study",fieldPlaceholder:"e.g. Computer Science",institutionLabel:"Institution / School",institutionPlaceholder:"e.g. University of Rwanda",fromLabel:"From (month and year)",toLabel:"To (month and year)",presentLabel:"Currently studying",skillsLabel:"Skills",skillsHelp:"Separate each skill with a new line",languagesLabel:"Languages",languagesHelp:"Languages and proficiency (optional)",previewTitle:"Live preview",contactHeading:"Contact",skillsHeading:"Skills",languagesHeading:"Languages",summaryHeading:"Profile",experienceHeading:"Work Experience",educationHeading:"Education",print:"Print / Save as PDF",clear:"Clear form",lang:"Kinyarwanda",privacy:"Your CV is saved on this device in this browser. It is not uploaded to Tendora.",namePlaceholder:"e.g. Alex Uwimana",jobPlaceholder:"e.g. Customer Service Advisor",summaryPlaceholder:"Briefly describe your experience, strengths and career goals.",experiencePlaceholder:"Customer Service Advisor | Company Name | 2023–2025\nDescribe your responsibilities and achievements.",educationPlaceholder:"Diploma in Business Studies | Institution | 2020–2022",skillsPlaceholder:"Communication\nMicrosoft Office\nCustomer care",languagesPlaceholder:"English, Kinyarwanda, French",yourName:"Your Name",yourTitle:"Professional Title",emailEmpty:"Email address",phoneEmpty:"Phone number",locationEmpty:"Location",skillsEmpty:"Your key skills",languagesEmpty:"Add your languages",summaryEmpty:"Write a short professional summary to introduce yourself to employers.",experienceEmpty:"Your work experience will appear here.",educationEmpty:"Your education will appear here."};
@@ -96,7 +96,7 @@ function renderExperienceForm(){
  const host=$("experienceEntries"),d=lang==="en"?en:rw;host.replaceChildren();
  experienceItems.forEach(item=>{
   const card=document.createElement("div");card.className="repeat-entry";
-  if(item.id!==1){const top=document.createElement("div");top.className="entry-top";const del=document.createElement("button");del.type="button";del.className="delete-entry";del.textContent="🗑 "+d.experienceDelete;del.addEventListener("click",()=>{experienceItems=experienceItems.filter(x=>x.id!==item.id);renderExperienceForm();renderExperiencePreview();saveDraft()});top.append(del);card.append(top)}
+  {const top=document.createElement("div");top.className="entry-top";const del=document.createElement("button");del.type="button";del.className="delete-entry";del.textContent="🗑 "+d.experienceDelete;del.addEventListener("click",()=>{experienceItems=experienceItems.filter(x=>x.id!==item.id);renderExperienceForm();renderExperiencePreview();saveDraft()});top.append(del);card.append(top)}
   [["title",d.experienceTitleLabel,d.experienceTitlePlaceholder],["company",d.companyLabel,d.companyPlaceholder]].forEach(([key,caption,placeholder])=>{const box=document.createElement("div");box.className="field";const label=document.createElement("label");label.textContent=caption;const input=document.createElement("input");input.type="text";input.placeholder=placeholder;input.value=item[key];input.addEventListener("input",()=>{item[key]=input.value;renderExperiencePreview()});box.append(label,input);card.append(box)});
   const dates=document.createElement("div");dates.className="date-grid";
   [["from",d.fromLabel],["to",d.toLabel]].forEach(([key,caption])=>{const box=document.createElement("div");box.className="field";const label=document.createElement("label");label.textContent=caption;const input=document.createElement("input");input.type="month";input.value=item[key];input.addEventListener("change",()=>{item[key]=input.value;renderExperiencePreview()});box.append(label,input);dates.append(box)});card.append(dates);
@@ -105,7 +105,7 @@ function renderExperienceForm(){
 }
 function renderExperiencePreview(){
  const host=$("pExperience");host.replaceChildren();const filled=experienceItems.filter(x=>x.title||x.company||x.from||x.to||x.description);
- if(!filled.length){host.textContent=lang==="en"?en.experienceEmpty:rw.experienceEmpty;return}
+ if(!filled.length){return}
  const latest=x=>x.to||x.from||"";
  const ordered=[...filled].sort((a,b)=>latest(b).localeCompare(latest(a)));
  const fmt=v=>{if(!v)return"";const [y,m]=v.split("-");return new Date(Number(y),Number(m)-1).toLocaleDateString(lang==="en"?"en":"rw",{month:"short",year:"numeric"})};
@@ -130,24 +130,33 @@ function renderEducationPreview(){
  ordered.forEach(item=>{const entry=document.createElement("div");entry.className="entry";const title=document.createElement("strong");title.textContent=[item.degree,item.field].filter(Boolean).join(" in ")||item.institution;entry.append(title);if(item.institution){const school=document.createElement("small");school.textContent=item.institution;entry.append(school)}const date=document.createElement("small");date.className="entry-meta";const fmt=v=>{if(!v)return"";const [y,m]=v.split("-");return new Date(Number(y),Number(m)-1).toLocaleDateString(lang==="en"?"en":"rw",{month:"short",year:"numeric"})};const range=[fmt(item.from),item.present?(lang==="en"?"Present":"Ubu"):fmt(item.to)].filter(Boolean).join(" – ");if(range){date.textContent=range;entry.append(date)}host.append(entry)});
 }
 let addExperienceLocked=false,addEducationLocked=false;
-$("addExperienceBtn").onclick=(event)=>{event.preventDefault();event.stopPropagation();if(addExperienceLocked)return;addExperienceLocked=true;setTimeout(()=>{addExperienceLocked=false},400);const newItem={id:nextExperienceId++,title:"",company:"",from:"",to:"",description:""};experienceItems.push(newItem);renderExperienceForm();saveDraft();const added=$("experienceEntries").lastElementChild;if(added)added.scrollIntoView({behavior:"smooth",block:"nearest"});};
+$("addExperienceBtn").addEventListener("click",(event)=>{event.preventDefault();event.stopPropagation();if(addExperienceLocked)return;addExperienceLocked=true;$("addExperienceBtn").disabled=true;const newItem={id:nextExperienceId++,title:"",company:"",from:"",to:"",description:""};experienceItems.push(newItem);renderExperienceForm();saveDraft();const added=$("experienceEntries").lastElementChild;if(added)added.scrollIntoView({behavior:"smooth",block:"nearest"});setTimeout(()=>{addExperienceLocked=false;$("addExperienceBtn").disabled=false},500);});
 $("addEducationBtn").onclick=(event)=>{event.preventDefault();event.stopPropagation();if(addEducationLocked)return;addEducationLocked=true;setTimeout(()=>{addEducationLocked=false},400);const newItem={id:nextEducationId++,degree:"",field:"",institution:"",from:"",to:"",present:false};educationItems.push(newItem);renderEducationForm();saveDraft();const added=$("educationEntries").lastElementChild;if(added)added.scrollIntoView({behavior:"smooth",block:"nearest"});};
 function saveDraft(){
  try{localStorage.setItem("tendora_cv_builder_draft_v1",JSON.stringify({values:Object.fromEntries(ids.map(id=>[id,$(id).value])),experienceItems,educationItems,lang}));}catch(error){console.warn("CV auto-save unavailable",error)}
 }
 function restoreDraft(){
- try{const raw=localStorage.getItem("tendora_cv_builder_draft_v1");if(!raw)return;const draft=JSON.parse(raw);if(!draft||typeof draft!=="object")return;
+ try{
+  const raw=localStorage.getItem("tendora_cv_builder_draft_v1");if(!raw)return;const draft=JSON.parse(raw);if(!draft||typeof draft!=="object")return;
   if(draft.values&&typeof draft.values==="object")ids.forEach(id=>{if(typeof draft.values[id]==="string")$(id).value=draft.values[id]});
-  if(Array.isArray(draft.experienceItems)&&draft.experienceItems.length){experienceItems=draft.experienceItems.filter(x=>x&&typeof x==="object").map((x,i)=>({id:Number(x.id)||i+1,title:String(x.title||""),company:String(x.company||""),from:String(x.from||""),to:String(x.to||""),description:String(x.description||"")}));if(!experienceItems.some(x=>x.id===1))experienceItems.unshift({id:1,title:"",company:"",from:"",to:"",description:""});nextExperienceId=Math.max(1,...experienceItems.map(x=>x.id))+1}
-  if(Array.isArray(draft.educationItems)&&draft.educationItems.length){educationItems=draft.educationItems.filter(x=>x&&typeof x==="object").map((x,i)=>({id:Number(x.id)||i+1,degree:String(x.degree||""),field:String(x.field||""),institution:String(x.institution||""),from:String(x.from||""),to:String(x.to||""),present:!!x.present}));if(!educationItems.some(x=>x.id===1))educationItems.unshift({id:1,degree:"",field:"",institution:"",from:"",to:"",present:false});nextEducationId=Math.max(1,...educationItems.map(x=>x.id))+1}
+  const uniqueById=(items,mapper)=>{const seen=new Set();return items.filter(x=>x&&typeof x==="object").map((x,i)=>mapper(x,i)).filter(x=>{if(!Number.isSafeInteger(x.id)||x.id<1||seen.has(x.id))return false;seen.add(x.id);return true})};
+  if(Array.isArray(draft.experienceItems)){
+   experienceItems=uniqueById(draft.experienceItems,(x,i)=>({id:Number(x.id)||i+1,title:String(x.title||""),company:String(x.company||""),from:String(x.from||""),to:String(x.to||""),description:String(x.description||"")}));
+   experienceItems=experienceItems.filter(x=>x.title||x.company||x.from||x.to||x.description);
+   nextExperienceId=Math.max(0,...experienceItems.map(x=>x.id))+1;
+  }
+  if(Array.isArray(draft.educationItems)&&draft.educationItems.length){
+   educationItems=uniqueById(draft.educationItems,(x,i)=>({id:Number(x.id)||i+1,degree:String(x.degree||""),field:String(x.field||""),institution:String(x.institution||""),from:String(x.from||""),to:String(x.to||""),present:!!x.present}));
+   if(!educationItems.some(x=>x.id===1))educationItems.unshift({id:1,degree:"",field:"",institution:"",from:"",to:"",present:false});
+   nextEducationId=Math.max(1,...educationItems.map(x=>x.id))+1;
+  }
   if(draft.lang==="rw"||draft.lang==="en")lang=draft.lang;
  }catch(error){console.warn("Could not restore CV draft",error)}
 }
-ids.forEach(id=>$(id).addEventListener("input",()=>{render();saveDraft()}));
 document.addEventListener("input",event=>{if(event.target.closest(".editor"))saveDraft()});
 document.addEventListener("change",event=>{if(event.target.closest(".editor"))saveDraft()});
 $("langBtn").addEventListener("click",()=>setLang(lang==="en"?"rw":"en"));
-$("clearBtn").addEventListener("click",()=>{if(confirm(lang==="en"?"Clear all CV details?":"Urashaka gusiba amakuru yose ya CV?")){ids.forEach(id=>$(id).value="");experienceItems=[{id:1,title:"",company:"",from:"",to:"",description:""}];nextExperienceId=2;educationItems=[{id:1,degree:"",field:"",institution:"",from:"",to:"",present:false}];nextEducationId=2;try{localStorage.removeItem("tendora_cv_builder_draft_v1")}catch{}renderExperienceForm();renderEducationForm();render()}});
+$("clearBtn").addEventListener("click",()=>{if(confirm(lang==="en"?"Clear all CV details?":"Urashaka gusiba amakuru yose ya CV?")){ids.forEach(id=>$(id).value="");experienceItems=[];nextExperienceId=1;educationItems=[{id:1,degree:"",field:"",institution:"",from:"",to:"",present:false}];nextEducationId=2;try{localStorage.removeItem("tendora_cv_builder_draft_v1")}catch{}renderExperienceForm();renderEducationForm();render()}});
 $("printBtn").addEventListener("click",()=>window.print());
 restoreDraft();setLang(lang);renderExperienceForm();renderEducationForm();renderExperiencePreview();renderEducationPreview();saveDraft();
 </script>
