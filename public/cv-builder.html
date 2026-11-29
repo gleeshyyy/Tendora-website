@@ -112,6 +112,7 @@ function renderExperiencePreview(){
  ordered.forEach(item=>{const entry=document.createElement("div");entry.className="entry";if(item.title){const title=document.createElement("strong");title.textContent=item.title;entry.append(title)}const meta=[item.company,[fmt(item.from),fmt(item.to)].filter(Boolean).join(" – ")].filter(Boolean).join(" · ");if(meta){const small=document.createElement("small");small.textContent=meta;entry.append(small)}if(item.description){const p=document.createElement("p");p.textContent=item.description;entry.append(p)}host.append(entry)});
 }
 function renderEducationForm(){
+ if(!Array.isArray(educationItems)||!educationItems.some(item=>item&&item.id===1))educationItems=[{id:1,degree:"",field:"",institution:"",from:"",to:"",present:false},...(Array.isArray(educationItems)?educationItems.filter(item=>item&&item.id!==1):[])];
  const host=$("educationEntries"),d=lang==="en"?en:rw;host.replaceChildren();
  educationItems.forEach(item=>{
   const card=document.createElement("div");card.className="repeat-entry";
