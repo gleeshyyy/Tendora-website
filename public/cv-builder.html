@@ -64,8 +64,8 @@ html{max-width:100%;overflow-x:hidden}body{max-width:100%;overflow-x:hidden}img,
 <h3 id="pLanguagesHeading">Languages</h3><p id="pLanguages">Add your languages</p></aside>
 <div class="maincv"><div class="cv-name" id="pMainName">Your Name</div><div class="headline" id="pMainRole">PROFESSIONAL TITLE</div>
 <section class="cvsection"><h3 id="pSummaryHeading">Profile</h3><p id="pSummary">Write a short professional summary to introduce yourself to employers.</p></section>
-<section class="cvsection"><h3 id="pExperienceHeading">Work Experience</h3><div id="pExperience">Your work experience will appear here.</div></section>
-<section class="cvsection"><h3 id="pEducationHeading">Education</h3><div id="pEducation">Your education will appear here.</div></section></div>
+<section class="cvsection" id="experiencePreviewSection"><h3 id="pExperienceHeading">Work Experience</h3><div id="pExperience"></div></section>
+<section class="cvsection" id="educationPreviewSection"><h3 id="pEducationHeading">Education</h3><div id="pEducation"></div></section></div>
 </article>
 <p class="privacy" id="privacyNote"><b>Private by design:</b> your CV details are processed in this browser and are not uploaded to Tendora.</p>
 </section>
@@ -104,7 +104,7 @@ function renderExperienceForm(){
  });
 }
 function renderExperiencePreview(){
- const host=$("pExperience");host.replaceChildren();const filled=experienceItems.filter(x=>x.title||x.company||x.from||x.to||x.description);
+ const host=$("pExperience");host.replaceChildren();const filled=experienceItems.filter(x=>x.title||x.company||x.from||x.to||x.description);$("experiencePreviewSection").hidden=!filled.length;
  if(!filled.length){return}
  const latest=x=>x.to||x.from||"";
  const ordered=[...filled].sort((a,b)=>latest(b).localeCompare(latest(a)));
@@ -124,8 +124,8 @@ function renderEducationForm(){
  });
 }
 function renderEducationPreview(){
- const host=$("pEducation");host.replaceChildren();const filled=educationItems.filter(x=>x.degree||x.field||x.institution||x.from||x.to||x.present);
- if(!filled.length){host.textContent=lang==="en"?en.educationEmpty:rw.educationEmpty;return}
+ const host=$("pEducation");host.replaceChildren();const filled=educationItems.filter(x=>x.degree||x.field||x.institution||x.from||x.to||x.present);$("educationPreviewSection").hidden=!filled.length;
+ if(!filled.length){return}
  const latest=x=>x.present?"9999-99":(x.to||x.from||"");
  const ordered=[...filled].sort((a,b)=>latest(b).localeCompare(latest(a)));
  ordered.forEach(item=>{const entry=document.createElement("div");entry.className="entry";const title=document.createElement("strong");title.textContent=[item.degree,item.field].filter(Boolean).join(" in ")||item.institution;entry.append(title);if(item.institution){const school=document.createElement("small");school.textContent=item.institution;entry.append(school)}const date=document.createElement("small");date.className="entry-meta";const fmt=v=>{if(!v)return"";const [y,m]=v.split("-");return new Date(Number(y),Number(m)-1).toLocaleDateString(lang==="en"?"en":"rw",{month:"short",year:"numeric"})};const range=[fmt(item.from),item.present?(lang==="en"?"Present":"Ubu"):fmt(item.to)].filter(Boolean).join(" – ");if(range){date.textContent=range;entry.append(date)}host.append(entry)});
