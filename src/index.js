@@ -817,7 +817,7 @@ export default {
    "/image-to-pdf":"image-to-pdf","/image-converter":"image-converter","/image-compressor":"image-compressor",
    "/qr-code-generator":"qr-code-generator","/png-to-jpg":"png-to-jpg"
   };
-  const normalizedToolPath=url.pathname.replace(/\\/$/,"").replace(/\\.html$/i,"");
+  const normalizedToolPath=url.pathname.replace(/\/$/,"").replace(/\.html$/i,"");
   const toolKey=toolPageKeys[normalizedToolPath];
   if(toolKey){
    const setting=await env.DB.prepare("SELECT enabled FROM tool_settings WHERE tool_key=? LIMIT 1").bind(toolKey).first();
