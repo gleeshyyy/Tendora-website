@@ -809,6 +809,20 @@ export default {
    try { return await api(request,env); }
    catch(error) { console.error(JSON.stringify({event:"admin_api_error",message:String(error),path:url.pathname})); return json({error:"The request could not be completed."},500); }
   }
+  const toolPageKeys={
+   "/cv-builder":"cv-builder","/cover-letter-builder":"cover-letter-builder",
+   "/merge-pdf":"merge-pdf","/split-pdf":"split-pdf","/pdf-to-word":"pdf-to-word",
+   "/pdf-to-images":"pdf-to-images","/compress-pdf":"compress-pdf","/add-page-numbers":"add-page-numbers",
+   "/word-to-pdf":"word-to-pdf","/excel-to-pdf":"word-to-pdf","/text-to-pdf":"text-to-pdf",
+   "/image-to-pdf":"image-to-pdf","/image-converter":"image-converter","/image-compressor":"image-compressor",
+   "/qr-code-generator":"qr-code-generator","/png-to-jpg":"png-to-jpg"
+  };
+  const normalizedToolPath=url.pathname.replace(/\\/$/,"").replace(/\\.html$/i,"");
+  const toolKey=toolPageKeys[normalizedToolPath];
+  if(toolKey){
+   const setting=await env.DB.prepare("SELECT enabled FROM tool_settings WHERE tool_key=? LIMIT 1").bind(toolKey).first();
+   if(!setting || Number(setting.enabled)!==1) return new Response("Not found.",{status:404,headers:{"cache-control":"no-store","x-robots-tag":"noindex, nofollow"}});
+  }
   const assetResponse=await env.ASSETS.fetch(request);
   const pagePath=url.pathname==="/" ? "/index.html" : url.pathname;
   if(request.method!=="GET" || (pagePath==="/admin.html" || pagePath==="/admin-panel" || pagePath==="/admin-panel.html") || !assetResponse.ok || !(assetResponse.headers.get("content-type")||"").includes("text/html")) return assetResponse;
