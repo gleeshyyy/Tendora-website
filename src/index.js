@@ -287,7 +287,10 @@ async function api(request,env) {
  }
  if(path==="/api/admin/logout" && method==="POST") {
   if(!sameOrigin(request)) return json({error:"Invalid request origin."},403);
-  const token=cookieToken(request); if(token) await env.DB.prepare("DELETE FROM admin_sessions WHERE token_hash=?").bind(await digest(token)).run();
+  const sessionAdmin=await currentAdmin(request,env);
+  const token=cookieToken(request);
+  if(token) await env.DB.prepare("DELETE FROM admin_sessions WHERE token_hash=?").bind(await digest(token)).run();
+  if(sessionAdmin) await audit(env,sessionAdmin.id,"user_logged_out","admin",sessionAdmin.id,{display_name:sessionAdmin.display_name,role:sessionAdmin.role});
   return json({ok:true},200, { "set-cookie":cookie("",0) });
  }
  if(path==="/api/tools" && method==="GET") {
@@ -376,9 +379,11 @@ async function api(request,env) {
   await ensureAdminNotifications(env);
   await ensureAdminLoginNotifications(env);
   const now=new Date().toISOString();
-  await env.DB.prepare("INSERT OR IGNORE INTO admin_notification_reads(notification_id,admin_id,read_at) SELECT n.id,?,? FROM admin_notifications n").bind(admin.id,now).run();
-  await env.DB.prepare("INSERT OR IGNORE INTO admin_notification_reads(notification_id,admin_id,read_at) SELECT l.id,?,? FROM admin_login_notifications l WHERE (? IN ('owner','admin') OR l.admin_id=?)").bind(admin.id,now,admin.role,admin.id).run();
-  return json({ok:true});
+  const expiryResult=await env.DB.prepare("INSERT OR IGNORE INTO admin_notification_reads(notification_id,admin_id,read_at) SELECT n.id,?,? FROM admin_notifications n WHERE COALESCE((SELECT r.read_at FROM admin_notification_reads r WHERE r.notification_id=n.id AND r.admin_id=?),n.read_at) IS NULL").bind(admin.id,now,admin.id).run();
+  const loginResult=await env.DB.prepare("INSERT OR IGNORE INTO admin_notification_reads(notification_id,admin_id,read_at) SELECT l.id,?,? FROM admin_login_notifications l WHERE (? IN ('owner','admin') OR l.admin_id=?) AND NOT EXISTS(SELECT 1 FROM admin_notification_reads r WHERE r.notification_id=l.id AND r.admin_id=?)").bind(admin.id,now,admin.role,admin.id,admin.id).run();
+  const marked=Number(expiryResult?.meta?.changes||0)+Number(loginResult?.meta?.changes||0);
+  await audit(env,admin.id,"notifications_marked_viewed","notifications",null,{marked_count:marked});
+  return json({ok:true,markedCount:marked});
  }
  const adminNotificationRead=path.match(/^\/api\/admin\/notifications\/([a-f0-9-]+)\/read$/i);
  if(adminNotificationRead && method==="POST") {
@@ -409,7 +414,11 @@ async function api(request,env) {
   const conversation=await env.DB.prepare("SELECT id,visitor_name FROM chat_conversations WHERE id=?").bind(id).first();
   if(!conversation)return json({error:"Conversation not found."},404);
   if(method==="GET"&&!action) {
-   await env.DB.prepare("UPDATE chat_conversations SET admin_unread=0 WHERE id=?").bind(id).run();
+   const unread=await env.DB.prepare("SELECT admin_unread FROM chat_conversations WHERE id=?").bind(id).first();
+   if(Number(unread?.admin_unread||0)>0){
+    await env.DB.prepare("UPDATE chat_conversations SET admin_unread=0 WHERE id=?").bind(id).run();
+    await audit(env,admin.id,"contact_conversation_viewed","chat_conversation",id,{visitor_name:conversation.visitor_name,unread_messages:Number(unread.admin_unread)});
+   }
    const rows=await env.DB.prepare("SELECT id,sender,body,attachment_type,attachment_name,attachment_size,attachment_expires_at,created_at FROM chat_messages WHERE conversation_id=? ORDER BY created_at ASC LIMIT 300").bind(id).all();
    const messages=(rows.results||[]).map(m=>({...m,imageUrl:m.attachment_type&&m.attachment_expires_at&&Date.parse(m.attachment_expires_at)>Date.now()?"/api/admin/messages/"+id+"/image/"+m.id:null,imageExpired:!!m.attachment_type&&(!m.attachment_expires_at||Date.parse(m.attachment_expires_at)<=Date.now())}));
    return json({conversation,messages});
@@ -808,11 +817,13 @@ async function createSession(adminId,request,env) {
  await env.DB.prepare("INSERT INTO admin_sessions(id,admin_id,token_hash,expires_at) VALUES(?,?,?,?)").bind(id,adminId,tokenHash,expires).run();
  await env.DB.prepare("UPDATE admins SET last_login_at=?,updated_at=? WHERE id=?").bind(new Date().toISOString(),new Date().toISOString(),adminId).run();
  const admin=await env.DB.prepare("SELECT id,email,display_name,role,status,password_reset_required FROM admins WHERE id=?").bind(adminId).first();
- if(admin && admin.role!=="owner"){
-  const loggedInAt=new Date().toISOString();
-  await ensureAdminLoginNotifications(env);
-  await env.DB.prepare("INSERT INTO admin_login_notifications(id,admin_id,display_name,role,created_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),admin.id,admin.display_name,admin.role,loggedInAt).run();
+ if(admin){
   await audit(env,admin.id,"user_logged_in","admin",admin.id,{display_name:admin.display_name,role:admin.role});
+  if(admin.role!=="owner"){
+   const loggedInAt=new Date().toISOString();
+   await ensureAdminLoginNotifications(env);
+   await env.DB.prepare("INSERT INTO admin_login_notifications(id,admin_id,display_name,role,created_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),admin.id,admin.display_name,admin.role,loggedInAt).run();
+  }
  }
  return json({ok:true,admin},200,{"set-cookie":cookie(token)});
 }
