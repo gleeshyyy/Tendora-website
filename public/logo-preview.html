@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Tendora Logo Lab</title>
+<style>
+:root{color-scheme:light;--page:#f3f6fa;--panel:#fff;--ink:#14243b;--muted:#66758a;--line:#e2e8f0;--navy:#142b4b;--blue:#3679df;--green:#18a879;--soft:#edf3fb;--shadow:0 18px 50px rgba(20,43,75,.08)}
+:root[data-theme="dark"]{color-scheme:dark;--page:#0b1220;--panel:#111c2d;--ink:#f1f5fb;--muted:#9aa9bd;--line:#26364c;--navy:#f5f7fb;--blue:#5b96f3;--green:#43c99a;--soft:#18263a;--shadow:0 18px 50px rgba(0,0,0,.24)}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .2s,color .2s}
+.wrap{width:min(980px,calc(100% - 36px));margin:0 auto;padding:34px 0 56px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:32px}
+.kicker{font-size:11px;font-weight:750;letter-spacing:.16em;text-transform:uppercase;color:var(--blue)}
+h1{font-size:clamp(26px,5vw,40px);letter-spacing:-.04em;line-height:1.1;margin:7px 0 8px}
+.intro{margin:0;color:var(--muted);max-width:580px}
+button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 14px;border-radius:12px;font:600 13px inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.panel-head{display:flex;justify-content:space-between;align-items:center;padding:17px 20px;border-bottom:1px solid var(--line);gap:12px}
+.panel-head strong{font-size:13px;letter-spacing:.02em}
+.panel-head span{font-size:12px;color:var(--muted)}
+.stage{padding:clamp(28px,7vw,64px) 20px;display:grid;place-items:center;background:linear-gradient(135deg,var(--panel),var(--soft))}
+.logo{display:inline-flex;align-items:center;gap:13px;color:var(--navy);text-decoration:none}
+.mark{width:58px;height:58px;display:block;flex:none}
+.word{font-family:Georgia,"Times New Roman",serif;font-size:clamp(29px,6vw,43px);font-weight:600;letter-spacing:.13em;line-height:1;color:var(--navy)}
+.tagline{margin-top:10px;color:var(--muted);font-size:11px;letter-spacing:.18em;text-transform:uppercase;text-align:center}
+.examples{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.example{border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:18px;min-width:0}
+.example small{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:16px}
+.nav-demo{height:72px;border:1px solid var(--line);border-radius:12px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nav-demo .logo{gap:8px}.nav-demo .mark{width:34px;height:34px}.nav-demo .word{font-size:20px;letter-spacing:.1em}
+.nav-links{display:flex;gap:12px;color:var(--muted);font-size:11px}
+.icon-demo{height:72px;display:flex;align-items:center;gap:18px}
+.icon-demo .mark{width:54px;height:54px}
+.icon-demo .mark.small{width:36px;height:36px}
+.note{margin:18px 2px 0;color:var(--muted);font-size:12px}
+@media(max-width:620px){.wrap{padding-top:22px}.top{align-items:flex-start}.examples{grid-template-columns:1fr}.nav-links{display:none}.panel-head{padding:14px 16px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div><div class="kicker">Tendora · Identity preview</div><h1>Logo Lab</h1><p class="intro">A code-built logo concept. No uploaded image: the symbol is inline SVG and the wordmark is live text.</p></div>
+    <button id="themeToggle" type="button" aria-pressed="false">Switch to dark</button>
+  </header>
+  <section class="panel" aria-label="Main logo preview">
+    <div class="panel-head"><strong>Primary lockup</strong><span>Symbol + wordmark</span></div>
+    <div class="stage">
+      <div>
+        <a class="logo" href="#" aria-label="Tendora logo preview">
+          <svg class="mark" viewBox="0 0 120 120" role="img" aria-label="Tendora gateway symbol">
+            <path d="M19 105V52C19 29.4 37.4 11 60 11s41 18.4 41 41v53" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
+            <path d="M39 48h42M60 48v57" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M19 105h27" fill="none" stroke="var(--green)" stroke-width="10" stroke-linecap="round"/>
+            <path d="M74 105h27" fill="none" stroke="var(--blue)" stroke-width="10" stroke-linecap="round"/>
+          </svg>
+          <span class="word">TENDORA</span>
+        </a>
+        <div class="tagline">Open the next opportunity</div>
+      </div>
+    </div>
+  </section>
+  <section class="examples" aria-label="Logo applications">
+    <article class="example"><small>Website header</small><div class="nav-demo"><a class="logo" href="#" aria-label="Tendora header preview">
+      <svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><path d="M19 105V52C19 29.4 37.4 11 60 11s41 18.4 41 41v53M39 48h42M60 48v57" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 105h27" stroke="var(--green)" stroke-width="10" stroke-linecap="round"/><path d="M74 105h27" stroke="var(--blue)" stroke-width="10" stroke-linecap="round"/></svg><span class="word">TENDORA</span></a><div class="nav-links"><span>Jobs</span><span>Tools</span><span>About</span></div></div></article>
+    <article class="example"><small>App / favicon symbol</small><div class="icon-demo">
+      <svg class="mark" viewBox="0 0 120 120" role="img" aria-label="Large gateway icon"><path d="M19 105V52C19 29.4 37.4 11 60 11s41 18.4 41 41v53M39 48h42M60 48v57" fill="none" stroke="var(--navy)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 105h27" stroke="var(--green)" stroke-width="10" stroke-linecap="round"/><path d="M74 105h27" stroke="var(--blue)" stroke-width="10" stroke-linecap="round"/></svg>
+      <svg class="mark small" viewBox="0 0 120 120" role="img" aria-label="Small gateway icon"><path d="M19 105V52C19 29.4 37.4 11 60 11s41 18.4 41 41v53M39 48h42M60 48v57" fill="none" stroke="var(--navy)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 105h27" stroke="var(--green)" stroke-width="12" stroke-linecap="round"/><path d="M74 105h27" stroke="var(--blue)" stroke-width="12" stroke-linecap="round"/></svg>
+      <span style="font-size:12px;color:var(--muted)">Scales without pixelation</span>
+    </div></article>
+  </section>
+  <p class="note">This is an isolated concept preview only. The live website and admin branding are not changed by this page.</p>
+</main>
+<script>
+const root=document.documentElement,button=document.getElementById('themeToggle');
+button.addEventListener('click',()=>{const dark=root.dataset.theme!=='dark';root.dataset.theme=dark?'dark':'light';button.textContent=dark?'Switch to light':'Switch to dark';button.setAttribute('aria-pressed',String(dark));});
+</script>
+</body>
+</html>
