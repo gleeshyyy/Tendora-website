@@ -371,6 +371,15 @@ async function api(request,env) {
   const notifications=(rows.results||[]).map(n=>n.type==="login"?{...n,title:n.actor_id===admin.id?"You ("+(n.actor_role==="reviewer"?"Viewer":n.actor_role.charAt(0).toUpperCase()+n.actor_role.slice(1))+") have logged in successfully.":n.actor_name+" ("+(n.actor_role==="reviewer"?"Viewer":n.actor_role.charAt(0).toUpperCase()+n.actor_role.slice(1))+") has logged in successfully."}:{...n,title:n.job_title+" job has expired."});
   return json({notifications,totalCount:Number(counts?.total||0),unreadCount:Number(counts?.unread||0),offset,limit});
  }
+ if(path==="/api/admin/notifications/read-all" && method==="POST") {
+  if(!sameOrigin(request)) return json({error:"Invalid request origin."},403);
+  await ensureAdminNotifications(env);
+  await ensureAdminLoginNotifications(env);
+  const now=new Date().toISOString();
+  await env.DB.prepare("INSERT OR IGNORE INTO admin_notification_reads(notification_id,admin_id,read_at) SELECT n.id,?,? FROM admin_notifications n").bind(admin.id,now).run();
+  await env.DB.prepare("INSERT OR IGNORE INTO admin_notification_reads(notification_id,admin_id,read_at) SELECT l.id,?,? FROM admin_login_notifications l WHERE (? IN ('owner','admin') OR l.admin_id=?)").bind(admin.id,now,admin.role,admin.id).run();
+  return json({ok:true});
+ }
  const adminNotificationRead=path.match(/^\/api\/admin\/notifications\/([a-f0-9-]+)\/read$/i);
  if(adminNotificationRead && method==="POST") {
   if(!sameOrigin(request)) return json({error:"Invalid request origin."},403);
@@ -800,8 +809,10 @@ async function createSession(adminId,request,env) {
  await env.DB.prepare("UPDATE admins SET last_login_at=?,updated_at=? WHERE id=?").bind(new Date().toISOString(),new Date().toISOString(),adminId).run();
  const admin=await env.DB.prepare("SELECT id,email,display_name,role,status,password_reset_required FROM admins WHERE id=?").bind(adminId).first();
  if(admin && admin.role!=="owner"){
+  const loggedInAt=new Date().toISOString();
   await ensureAdminLoginNotifications(env);
-  await env.DB.prepare("INSERT INTO admin_login_notifications(id,admin_id,display_name,role,created_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),admin.id,admin.display_name,admin.role,new Date().toISOString()).run();
+  await env.DB.prepare("INSERT INTO admin_login_notifications(id,admin_id,display_name,role,created_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),admin.id,admin.display_name,admin.role,loggedInAt).run();
+  await audit(env,admin.id,"user_logged_in","admin",admin.id,{display_name:admin.display_name,role:admin.role});
  }
  return json({ok:true,admin},200,{"set-cookie":cookie(token)});
 }
