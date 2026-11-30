@@ -4,77 +4,77 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Tendora Logo Lab</title>
+<title>Tendora — Animated Logo Preview</title>
 <style>
-:root{color-scheme:light;--page:#f3f6fa;--panel:#fff;--ink:#14243b;--muted:#66758a;--line:#e2e8f0;--navy:#142b4b;--blue:#3679df;--green:#18a879;--soft:#edf3fb;--shadow:0 18px 50px rgba(20,43,75,.08)}
-:root[data-theme="dark"]{color-scheme:dark;--page:#0b1220;--panel:#111c2d;--ink:#f1f5fb;--muted:#9aa9bd;--line:#26364c;--navy:#f5f7fb;--blue:#5b96f3;--green:#43c99a;--soft:#18263a;--shadow:0 18px 50px rgba(0,0,0,.24)}
-*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .2s,color .2s}
-.wrap{width:min(980px,calc(100% - 36px));margin:0 auto;padding:34px 0 56px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:32px}
-.kicker{font-size:11px;font-weight:750;letter-spacing:.16em;text-transform:uppercase;color:var(--blue)}
-h1{font-size:clamp(26px,5vw,40px);letter-spacing:-.04em;line-height:1.1;margin:7px 0 8px}
-.intro{margin:0;color:var(--muted);max-width:580px}
+:root{color-scheme:light;--page:#f5f6fb;--panel:#fff;--ink:#21143b;--muted:#737087;--line:#e8e5ef;--glow:rgba(132,53,194,.15)}
+:root[data-theme="dark"]{color-scheme:dark;--page:#0d0b18;--panel:#171326;--ink:#fff;--muted:#aaa3bb;--line:#302941;--glow:rgba(183,79,224,.2)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--page);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .25s,color .25s}
+.wrap{width:min(980px,calc(100% - 34px));margin:auto;padding:34px 0 56px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:28px}
+.kicker{font-size:11px;font-weight:800;letter-spacing:.17em;text-transform:uppercase;color:#a33ec2}
+h1{font-size:clamp(27px,5vw,40px);letter-spacing:-.045em;line-height:1.1;margin:8px 0}
+.intro{color:var(--muted);max-width:600px;margin:0}
 button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 14px;border-radius:12px;font:600 13px inherit;cursor:pointer}
-button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
-.panel-head{display:flex;justify-content:space-between;align-items:center;padding:17px 20px;border-bottom:1px solid var(--line);gap:12px}
-.panel-head strong{font-size:13px;letter-spacing:.02em}
-.panel-head span{font-size:12px;color:var(--muted)}
-.stage{padding:clamp(28px,7vw,64px) 20px;display:grid;place-items:center;background:linear-gradient(135deg,var(--panel),var(--soft))}
-.logo{display:inline-flex;align-items:center;gap:13px;color:var(--navy);text-decoration:none}
-.mark{width:58px;height:58px;display:block;flex:none}
-.word{font-family:Georgia,"Times New Roman",serif;font-size:clamp(29px,6vw,43px);font-weight:600;letter-spacing:.13em;line-height:1;color:var(--navy)}
-.tagline{margin-top:10px;color:var(--muted);font-size:11px;letter-spacing:.18em;text-transform:uppercase;text-align:center}
-.examples{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
-.example{border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:18px;min-width:0}
-.example small{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:16px}
-.nav-demo{height:72px;border:1px solid var(--line);border-radius:12px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.nav-demo .logo{gap:8px}.nav-demo .mark{width:34px;height:34px}.nav-demo .word{font-size:20px;letter-spacing:.1em}
-.nav-links{display:flex;gap:12px;color:var(--muted);font-size:11px}
-.icon-demo{height:72px;display:flex;align-items:center;gap:18px}
-.icon-demo .mark{width:54px;height:54px}
-.icon-demo .mark.small{width:36px;height:36px}
-.note{margin:18px 2px 0;color:var(--muted);font-size:12px}
-@media(max-width:620px){.wrap{padding-top:22px}.top{align-items:flex-start}.examples{grid-template-columns:1fr}.nav-links{display:none}.panel-head{padding:14px 16px}}
+button:focus-visible{outline:3px solid #a33ec2;outline-offset:3px}
+.stage{position:relative;min-height:390px;border:1px solid var(--line);border-radius:26px;background:radial-gradient(ellipse at 50% 46%,var(--glow),transparent 58%),var(--panel);display:grid;place-items:center;overflow:hidden}
+.logo{display:flex;align-items:center;gap:17px;filter:drop-shadow(0 12px 28px var(--glow));transform:translateY(0)}
+.mark{width:clamp(94px,17vw,142px);height:auto;overflow:visible}
+.word{font-size:clamp(35px,8vw,66px);font-weight:750;letter-spacing:.105em;line-height:1;color:var(--ink);white-space:nowrap}
+.tagline{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);text-align:center;margin-top:23px;opacity:0;animation:tag-in .7s ease 2.5s forwards}
+.word span{display:inline-block;opacity:0;transform:translateY(18px) rotate(3deg);animation:letter-in .55s cubic-bezier(.2,.8,.2,1) forwards}
+.word span:nth-child(1){animation-delay:1.72s}.word span:nth-child(2){animation-delay:1.82s}.word span:nth-child(3){animation-delay:1.92s}.word span:nth-child(4){animation-delay:2.02s}.word span:nth-child(5){animation-delay:2.12s}.word span:nth-child(6){animation-delay:2.22s}.word span:nth-child(7){animation-delay:2.32s}
+.swirl-base{fill:none;stroke:url(#spectrum);stroke-width:12;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:570;stroke-dashoffset:570;animation:draw 1.65s cubic-bezier(.55,.05,.25,1) .12s forwards,turn 8s linear 2.1s infinite}
+.swirl-inner{fill:none;stroke:url(#inner);stroke-width:10;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:245;stroke-dashoffset:245;animation:draw-inner 1.15s ease .72s forwards}
+.spark{opacity:0;transform-origin:center;animation:spark-in .45s ease 1.6s forwards,spark-pulse 2.8s ease-in-out 2.1s infinite}
+.controls{display:flex;justify-content:center;gap:10px;margin:18px 0 0;flex-wrap:wrap}
+.controls button.primary{background:#782bb2;border-color:#782bb2;color:white}
+.sub{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px}
+.tile small{display:block;color:var(--muted);font-weight:750;letter-spacing:.12em;text-transform:uppercase;font-size:10px;margin-bottom:14px}
+.mini{height:72px;display:flex;align-items:center;gap:10px}
+.mini svg{width:43px;height:43px}.mini b{font-size:22px;letter-spacing:.09em}
+.mini.icon-only{justify-content:center}.mini.icon-only svg{width:58px;height:58px}
+.note{color:var(--muted);font-size:12px;margin:18px 2px 0}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes draw-inner{to{stroke-dashoffset:0}}
+@keyframes turn{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+@keyframes letter-in{to{opacity:1;transform:translateY(0) rotate(0)}}
+@keyframes tag-in{to{opacity:1}}
+@keyframes spark-in{to{opacity:1;transform:scale(1)}}
+@keyframes spark-pulse{0%,100%{opacity:.65}50%{opacity:1}}
+@media(max-width:600px){.wrap{padding-top:22px}.stage{min-height:310px}.logo{gap:9px}.word{letter-spacing:.065em}.sub{grid-template-columns:1fr}header{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}.word span{opacity:1;transform:none}.tagline{opacity:1}.swirl-base,.swirl-inner{stroke-dashoffset:0}}
 </style>
 </head>
 <body>
 <main class="wrap">
-  <header class="top">
-    <div><div class="kicker">Tendora · Identity preview</div><h1>Logo Lab</h1><p class="intro">A code-built logo concept. No uploaded image: the symbol is inline SVG and the wordmark is live text.</p></div>
-    <button id="themeToggle" type="button" aria-pressed="false">Switch to dark</button>
-  </header>
-  <section class="panel" aria-label="Main logo preview">
-    <div class="panel-head"><strong>Primary lockup</strong><span>Symbol + wordmark</span></div>
-    <div class="stage">
-      <div>
-        <a class="logo" href="#" aria-label="Tendora logo preview">
-          <svg class="mark" viewBox="0 0 120 120" role="img" aria-label="Tendora gateway symbol">
-            <path d="M19 105V52C19 29.4 37.4 11 60 11s41 18.4 41 41v53" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
-            <path d="M39 48h42M60 48v57" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M19 105h27" fill="none" stroke="var(--green)" stroke-width="10" stroke-linecap="round"/>
-            <path d="M74 105h27" fill="none" stroke="var(--blue)" stroke-width="10" stroke-linecap="round"/>
-          </svg>
-          <span class="word">TENDORA</span>
-        </a>
-        <div class="tagline">Open the next opportunity</div>
-      </div>
-    </div>
-  </section>
-  <section class="examples" aria-label="Logo applications">
-    <article class="example"><small>Website header</small><div class="nav-demo"><a class="logo" href="#" aria-label="Tendora header preview">
-      <svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><path d="M19 105V52C19 29.4 37.4 11 60 11s41 18.4 41 41v53M39 48h42M60 48v57" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 105h27" stroke="var(--green)" stroke-width="10" stroke-linecap="round"/><path d="M74 105h27" stroke="var(--blue)" stroke-width="10" stroke-linecap="round"/></svg><span class="word">TENDORA</span></a><div class="nav-links"><span>Jobs</span><span>Tools</span><span>About</span></div></div></article>
-    <article class="example"><small>App / favicon symbol</small><div class="icon-demo">
-      <svg class="mark" viewBox="0 0 120 120" role="img" aria-label="Large gateway icon"><path d="M19 105V52C19 29.4 37.4 11 60 11s41 18.4 41 41v53M39 48h42M60 48v57" fill="none" stroke="var(--navy)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 105h27" stroke="var(--green)" stroke-width="10" stroke-linecap="round"/><path d="M74 105h27" stroke="var(--blue)" stroke-width="10" stroke-linecap="round"/></svg>
-      <svg class="mark small" viewBox="0 0 120 120" role="img" aria-label="Small gateway icon"><path d="M19 105V52C19 29.4 37.4 11 60 11s41 18.4 41 41v53M39 48h42M60 48v57" fill="none" stroke="var(--navy)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 105h27" stroke="var(--green)" stroke-width="12" stroke-linecap="round"/><path d="M74 105h27" stroke="var(--blue)" stroke-width="12" stroke-linecap="round"/></svg>
-      <span style="font-size:12px;color:var(--muted)">Scales without pixelation</span>
-    </div></article>
-  </section>
-  <p class="note">This is an isolated concept preview only. The live website and admin branding are not changed by this page.</p>
+<header><div><div class="kicker">Tendora · Motion identity</div><h1>Animated logo concept</h1><p class="intro">An original gradient swirl inspired by the motion language of your reference, paired with a clean Tendora wordmark. Built entirely with inline SVG, CSS and text.</p></div><button id="theme" type="button">Dark mode</button></header>
+<section class="stage" aria-label="Animated Tendora logo">
+<div>
+<div class="logo">
+<svg class="mark" viewBox="0 0 160 160" role="img" aria-label="Tendora gradient spiral symbol">
+<defs>
+<linearGradient id="spectrum" x1="15" y1="140" x2="145" y2="12" gradientUnits="userSpaceOnUse"><stop stop-color="#e84b91"/><stop offset=".34" stop-color="#f3a33d"/><stop offset=".62" stop-color="#e7d34c"/><stop offset=".82" stop-color="#a94dd2"/><stop offset="1" stop-color="#6554db"/></linearGradient>
+<linearGradient id="inner" x1="38" y1="120" x2="125" y2="34" gradientUnits="userSpaceOnUse"><stop stop-color="#f4a13e"/><stop offset=".48" stop-color="#e65b9b"/><stop offset="1" stop-color="#8d4ed0"/></linearGradient>
+</defs>
+<path class="swirl-base" d="M80 15C43 15 14 44 14 81c0 36 28 65 64 65 32 0 58-24 58-55 0-26-20-47-46-47-22 0-40 17-40 39 0 18 14 32 32 32 13 0 24-9 27-21"/>
+<path class="swirl-inner" d="M107 25c-9-6-19-9-30-9M49 123c8 8 19 13 31 13"/>
+<circle class="spark" cx="128" cy="31" r="5" fill="#f2a23f"/><circle class="spark" cx="24" cy="53" r="3" fill="#a94dd2"/>
+</svg>
+<div class="word" aria-label="TENDORA"><span>T</span><span>E</span><span>N</span><span>D</span><span>O</span><span>R</span><span>A</span></div>
+</div>
+<div class="tagline">Your next chapter starts here</div>
+</div>
+</section>
+<div class="controls"><button class="primary" id="replay" type="button">Replay animation</button><button id="motion" type="button" aria-pressed="false">Pause motion</button></div>
+<section class="sub" aria-label="Logo sizes"><article class="tile"><small>Compact header lockup</small><div class="mini"><svg viewBox="0 0 160 160" aria-hidden="true"><path d="M80 15C43 15 14 44 14 81c0 36 28 65 64 65 32 0 58-24 58-55 0-26-20-47-46-47-22 0-40 17-40 39 0 18 14 32 32 32 13 0 24-9 27-21" fill="none" stroke="url(#miniGrad)" stroke-width="12" stroke-linecap="round"/><defs><linearGradient id="miniGrad"><stop stop-color="#e84b91"/><stop offset=".5" stop-color="#f3a33d"/><stop offset="1" stop-color="#6554db"/></linearGradient></defs></svg><b>TENDORA</b></div></article><article class="tile"><small>App icon / favicon</small><div class="mini icon-only"><svg viewBox="0 0 160 160" aria-hidden="true"><path d="M80 15C43 15 14 44 14 81c0 36 28 65 64 65 32 0 58-24 58-55 0-26-20-47-46-47-22 0-40 17-40 39 0 18 14 32 32 32 13 0 24-9 27-21" fill="none" stroke="url(#miniGrad2)" stroke-width="12" stroke-linecap="round"/><defs><linearGradient id="miniGrad2"><stop stop-color="#e84b91"/><stop offset=".5" stop-color="#f3a33d"/><stop offset="1" stop-color="#6554db"/></linearGradient></defs></svg></div></article></section>
+<p class="note">Preview only. No public or admin page branding has been changed. Approve the design before it is integrated site-wide.</p>
 </main>
 <script>
-const root=document.documentElement,button=document.getElementById('themeToggle');
-button.addEventListener('click',()=>{const dark=root.dataset.theme!=='dark';root.dataset.theme=dark?'dark':'light';button.textContent=dark?'Switch to light':'Switch to dark';button.setAttribute('aria-pressed',String(dark));});
+const root=document.documentElement;
+document.getElementById('theme').addEventListener('click',e=>{const dark=root.dataset.theme!=='dark';root.dataset.theme=dark?'dark':'light';e.currentTarget.textContent=dark?'Light mode':'Dark mode';});
+document.getElementById('replay').addEventListener('click',()=>{document.body.classList.remove('replay');void document.body.offsetWidth;document.body.classList.add('replay');});
+document.getElementById('motion').addEventListener('click',e=>{const paused=document.body.classList.toggle('paused');e.currentTarget.textContent=paused?'Resume motion':'Pause motion';e.currentTarget.setAttribute('aria-pressed',String(paused));});
+const style=document.createElement('style');style.textContent='.replay .swirl-base{animation:draw 1.65s cubic-bezier(.55,.05,.25,1) .12s forwards,turn 8s linear 2.1s infinite}.replay .swirl-inner{animation:draw-inner 1.15s ease .72s forwards}.replay .word span{animation:letter-in .55s cubic-bezier(.2,.8,.2,1) forwards}.replay .word span:nth-child(1){animation-delay:1.72s}.replay .word span:nth-child(2){animation-delay:1.82s}.replay .word span:nth-child(3){animation-delay:1.92s}.replay .word span:nth-child(4){animation-delay:2.02s}.replay .word span:nth-child(5){animation-delay:2.12s}.replay .word span:nth-child(6){animation-delay:2.22s}.replay .word span:nth-child(7){animation-delay:2.32s}.replay .tagline{animation:tag-in .7s ease 2.5s forwards}.paused *{animation-play-state:paused!important}';document.head.appendChild(style);
 </script>
 </body>
 </html>
