@@ -173,9 +173,13 @@ async function proxyBackgroundModel(request,url) {
  return new Response(upstream.body,{status:upstream.status,statusText:upstream.statusText,headers:responseHeaders});
 }
 
+let adminNotificationsSchemaPromise=null;
 async function ensureAdminNotifications(env){
- await env.DB.prepare("CREATE TABLE IF NOT EXISTS admin_notifications (id TEXT PRIMARY KEY, job_id TEXT NOT NULL UNIQUE, title TEXT NOT NULL, created_at TEXT NOT NULL, read_at TEXT)").run();
- await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_admin_notifications_created ON admin_notifications(created_at DESC)").run();
+ if(!adminNotificationsSchemaPromise){adminNotificationsSchemaPromise=(async()=>{
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS admin_notifications (id TEXT PRIMARY KEY, job_id TEXT NOT NULL UNIQUE, title TEXT NOT NULL, created_at TEXT NOT NULL, read_at TEXT)").run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_admin_notifications_created ON admin_notifications(created_at DESC)").run();
+ })().catch(error=>{adminNotificationsSchemaPromise=null;throw error});}
+ return adminNotificationsSchemaPromise;
 }
 function jobDeadlineTimestamp(value){
  if(!value)return NaN;
