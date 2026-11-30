@@ -62,7 +62,7 @@ html{max-width:100%;overflow-x:hidden}body{max-width:100%;overflow-x:hidden}img,
 <section class="preview-shell" aria-label="Live CV preview">
 <div class="preview-head"><strong id="previewTitle">Live preview</strong><span>A4 document</span></div>
 <article class="paper" id="cvPaper">
-<aside class="side"><button class="avatar" id="avatarUpload" type="button" aria-label="Add profile photo" title="Tap to add a profile photo"><span id="initials">CV</span><img id="avatarImage" alt="Profile photo" hidden><span class="avatar-add-mark" id="avatarAddMark" aria-hidden="true">+</span></button><span class="avatar-hint" id="avatarHint">＋ Add photo</span><input id="photoInput" type="file" accept="image/*" hidden><h2 id="pName">Your Name</h2><div class="role" id="pRole">Professional Title</div>
+<aside class="side"><button class="avatar" id="avatarUpload" type="button" aria-label="Add profile photo" title="Tap to add a profile photo"><span id="initials">CV</span><img id="avatarImage" alt="Profile photo" hidden><span class="avatar-add-mark" id="avatarAddMark" aria-hidden="true">+</span></button><span class="avatar-hint" id="avatarHint">＋ Add photo</span><button class="btn" id="removePhotoBtn" type="button" hidden style="font-size:10px;padding:5px 8px;margin:-12px 0 16px">Remove photo</button><input id="photoInput" type="file" accept="image/*" hidden><h2 id="pName">Your Name</h2><div class="role" id="pRole">Professional Title</div>
 <h3 id="contactHeading">Contact</h3><p id="pEmail">Email address</p><p id="pPhone">Phone number</p><p id="pLocation">Location</p>
 <section id="skillsPreviewSection" class="skill-preview-section"><h3 id="pSkillsHeading">Skills</h3><div id="pSkills" class="skill-tags"></div></section>
 <section id="languagesPreviewSection" class="skill-preview-section" hidden><h3 id="pLanguagesHeading">Languages</h3><div id="pLanguages" class="language-list"></div></section></aside>
@@ -126,6 +126,7 @@ function openPhotoEditor(source){
 function closePhotoEditor(){$("photoEditor").hidden=true;cropImage=null;cropPointer=null}
 $("avatarUpload").addEventListener("click",()=>$("photoInput").click());
 $("avatarHint").addEventListener("click",()=>$("photoInput").click());
+$("removePhotoBtn").addEventListener("click",()=>{if(!profilePhoto)return;profilePhoto="";$("photoInput").value="";render();saveDraft()});
 $("photoInput").addEventListener("change",event=>{
  const file=event.target.files&&event.target.files[0];if(!file)return;
  if(!file.type.startsWith("image/")){alert(lang==="en"?"Choose an image file.":"Hitamo ifoto.");event.target.value="";return}
@@ -152,7 +153,7 @@ function text(id,value){$(id).textContent=value}
 function render(){
  const name=val("fullName")|| (lang==="en"?en.yourName:rw.yourName), role=val("jobTitle");
  text("pName",name);text("pMainName",name);text("pRole",role);text("pMainRole",role.toUpperCase());$("pRole").hidden=!role;$("pMainRole").hidden=!role;text("pDeclarationText",lang==="en"?en.declarationText:rw.declarationText);$("pDeclarationName").textContent=val("fullName");$("pDeclarationName").hidden=!val("fullName");
- const initials=name.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();text("initials",initials||"CV");$("initials").hidden=!!profilePhoto;$("avatarImage").hidden=!profilePhoto;if(profilePhoto)$("avatarImage").src=profilePhoto;$("avatarHint").textContent=profilePhoto?(lang==="en"?"Change photo":"Hindura ifoto"):(lang==="en"?"＋ Add photo":"＋ Ongeraho ifoto");$("avatarAddMark").hidden=!!profilePhoto;
+ const initials=name.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase();text("initials",initials||"CV");$("initials").hidden=!!profilePhoto;$("avatarImage").hidden=!profilePhoto;if(profilePhoto)$("avatarImage").src=profilePhoto;$("avatarHint").textContent=profilePhoto?(lang==="en"?"Change photo":"Hindura ifoto"):(lang==="en"?"＋ Add photo":"＋ Ongeraho ifoto");$("avatarAddMark").hidden=!!profilePhoto;$("removePhotoBtn").hidden=!profilePhoto;$("removePhotoBtn").textContent=lang==="en"?"Remove photo":"Kuraho ifoto";
  text("pEmail",val("email")||(lang==="en"?en.emailEmpty:rw.emailEmpty));text("pPhone",val("phone")||(lang==="en"?en.phoneEmpty:rw.phoneEmpty));text("pLocation",val("location")||(lang==="en"?en.locationEmpty:rw.locationEmpty));
  renderSkillsPreview();
  renderLanguagesPreview();
