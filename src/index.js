@@ -201,6 +201,7 @@ async function expireDueJobs(env,now=new Date().toISOString()){
 async function api(request,env) {
  const url=new URL(request.url), path=url.pathname, method=request.method;
  if(path==="/api/jobs" && method==="GET") {
+  await expireDueJobs(env);
   const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Kigali",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
   const rows=await env.DB.prepare("SELECT id,slug,title,employer,category,employment_type,location,salary_text,description,qualifications,experience,source_url,application_url,deadline,date_verified,published_at FROM jobs WHERE status='published' AND (deadline IS NULL OR deadline='' OR deadline>=?) ORDER BY published_at DESC,created_at DESC").bind(today).all();
   return json({jobs:rows.results||[],count:(rows.results||[]).length,checkedAt:today},200,{"cache-control":"public, max-age=60, s-maxage=60"});
