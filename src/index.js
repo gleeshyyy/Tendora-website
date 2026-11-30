@@ -173,11 +173,36 @@ async function proxyBackgroundModel(request,url) {
  return new Response(upstream.body,{status:upstream.status,statusText:upstream.statusText,headers:responseHeaders});
 }
 
+async function ensureAdminNotifications(env){
+ await env.DB.prepare("CREATE TABLE IF NOT EXISTS admin_notifications (id TEXT PRIMARY KEY, job_id TEXT NOT NULL UNIQUE, title TEXT NOT NULL, created_at TEXT NOT NULL, read_at TEXT)").run();
+ await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_admin_notifications_created ON admin_notifications(created_at DESC)").run();
+}
+function jobDeadlineTimestamp(value){
+ if(!value)return NaN;
+ const raw=String(value).trim();
+ if(/^\\d{4}-\\d{2}-\\d{2}$/.test(raw))return Date.parse(raw+"T00:00:00+02:00");
+ if(/^\\d{4}-\\d{2}-\\d{2}[ T]\\d{2}:\\d{2}(:\\d{2})?$/.test(raw))return Date.parse(raw.replace(" ","T")+(raw.length===16?":00":"")+"+02:00");
+ return Date.parse(raw);
+}
+async function expireDueJobs(env,now=new Date().toISOString()){
+ await ensureAdminNotifications(env);
+ const rows=await env.DB.prepare("SELECT id,title,deadline FROM jobs WHERE status='published' AND deadline IS NOT NULL AND deadline<>'' ORDER BY deadline ASC LIMIT 500").all();
+ const due=(rows.results||[]).filter(job=>{const ts=jobDeadlineTimestamp(job.deadline);return Number.isFinite(ts)&&ts<=Date.parse(now)}).slice(0,40);
+ if(!due.length)return 0;
+ const statements=[];
+ for(const job of due){
+  statements.push(env.DB.prepare("UPDATE jobs SET status='expired',updated_at=? WHERE id=? AND status='published'").bind(now,job.id));
+  statements.push(env.DB.prepare("INSERT OR IGNORE INTO admin_notifications(id,job_id,title,created_at) SELECT ?,id,title,? FROM jobs WHERE id=? AND status='expired' AND updated_at=?").bind(crypto.randomUUID(),job.title,now,job.id,now));
+ }
+ await env.DB.batch(statements);
+ return due.length;
+}
+
 async function api(request,env) {
  const url=new URL(request.url), path=url.pathname, method=request.method;
  if(path==="/api/jobs" && method==="GET") {
   const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Kigali",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
-  const rows=await env.DB.prepare("SELECT id,slug,title,employer,category,employment_type,location,salary_text,description,qualifications,experience,source_url,application_url,deadline,date_verified,published_at FROM jobs WHERE status='published' AND (deadline IS NULL OR deadline='' OR deadline>=?) ORDER BY published_at DESC,created_at DESC LIMIT 100").bind(today).all();
+  const rows=await env.DB.prepare("SELECT id,slug,title,employer,category,employment_type,location,salary_text,description,qualifications,experience,source_url,application_url,deadline,date_verified,published_at FROM jobs WHERE status='published' AND (deadline IS NULL OR deadline='' OR deadline>=?) ORDER BY published_at DESC,created_at DESC").bind(today).all();
   return json({jobs:rows.results||[],count:(rows.results||[]).length,checkedAt:today},200,{"cache-control":"public, max-age=60, s-maxage=60"});
  }
  if(path==="/api/analytics/click" && method==="POST") {
@@ -320,6 +345,24 @@ async function api(request,env) {
  if(!admin) return json({error:"Authentication required."},401);
  if(admin.password_reset_required && !(path==="/api/admin/me" && method==="GET") && !(path==="/api/admin/change-password" && method==="POST")) return json({error:"You must change your temporary password before continuing."},403);
 
+ if(path==="/api/admin/notifications" && method==="GET") {
+  if(!["owner","admin"].includes(admin.role)) return json({error:"Only an Owner or Admin can access notifications."},403);
+  await ensureAdminNotifications(env);
+  const limit=15,offset=Math.max(0,Math.min(100000,Number.parseInt(url.searchParams.get("offset")||"0",10)||0));
+  const rows=await env.DB.prepare("SELECT id,job_id,title,created_at,read_at FROM admin_notifications ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?").bind(limit,offset).all();
+  const counts=await env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN read_at IS NULL THEN 1 ELSE 0 END) AS unread FROM admin_notifications").first();
+  return json({notifications:rows.results||[],totalCount:Number(counts?.total||0),unreadCount:Number(counts?.unread||0),offset,limit});
+ }
+ const adminNotificationRead=path.match(/^\\/api\\/admin\\/notifications\\/([a-f0-9-]+)\\/read$/i);
+ if(adminNotificationRead && method==="POST") {
+  if(!["owner","admin"].includes(admin.role)) return json({error:"Only an Owner or Admin can update notifications."},403);
+  if(!sameOrigin(request)) return json({error:"Invalid request origin."},403);
+  await ensureAdminNotifications(env);
+  const id=adminNotificationRead[1],now=new Date().toISOString();
+  await env.DB.prepare("UPDATE admin_notifications SET read_at=COALESCE(read_at,?) WHERE id=?").bind(now,id).run();
+  const counts=await env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN read_at IS NULL THEN 1 ELSE 0 END) AS unread FROM admin_notifications").first();
+  return json({ok:true,unreadCount:Number(counts?.unread||0)});
+ }
  if(path==="/api/admin/messages" && method==="GET") {
   if(!["owner","admin"].includes(admin.role)) return json({error:"Only an Owner or Admin can access contact messages."},403);
   const rows=await env.DB.prepare("SELECT c.id,c.visitor_name,c.visitor_unread,c.admin_unread,c.last_message_at,c.created_at,(SELECT body FROM chat_messages m WHERE m.conversation_id=c.id ORDER BY m.created_at DESC LIMIT 1) AS last_body,(SELECT attachment_type FROM chat_messages m WHERE m.conversation_id=c.id ORDER BY m.created_at DESC LIMIT 1) AS last_attachment,(SELECT sender FROM chat_messages m WHERE m.conversation_id=c.id ORDER BY m.created_at DESC LIMIT 1) AS last_sender FROM chat_conversations c ORDER BY c.last_message_at DESC LIMIT 300").all();
@@ -763,13 +806,13 @@ export default {
  async scheduled(controller,env,ctx) {
   const now=new Date().toISOString();
   const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Kigali",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
-  const deadlineExpiry=env.DB.prepare("UPDATE jobs SET status='expired',updated_at=? WHERE status='published' AND deadline IS NOT NULL AND deadline<>'' AND deadline<?").bind(now,today);
+  const deadlineExpired=await expireDueJobs(env,now);
   const noDeadlineReview=env.DB.prepare("UPDATE jobs SET status='pending_approval',updated_at=? WHERE status='published' AND (deadline IS NULL OR deadline='') AND published_at IS NOT NULL AND datetime(published_at)<=datetime('now','-14 days')");
-  const results=await env.DB.batch([deadlineExpiry,noDeadlineReview]);
+  const reviewResult=await noDeadlineReview.run();
   const expiredImages=await env.DB.prepare("SELECT id,attachment_key FROM chat_messages WHERE attachment_key IS NOT NULL AND attachment_expires_at IS NOT NULL AND attachment_expires_at<=? LIMIT 100").bind(now).all();
   for(const item of expiredImages.results||[]){await env.CHAT_UPLOADS.delete(item.attachment_key);await env.DB.prepare("UPDATE chat_messages SET attachment_key=NULL WHERE id=?").bind(item.id).run();}
   if(expiredImages.results?.length) console.log(JSON.stringify({event:"chat_image_expiry_sweep",deleted:expiredImages.results.length}));
-  console.log(JSON.stringify({event:"job_lifecycle_sweep",deadlineExpired:results?.[0]?.meta?.changes||0,movedToReview:results?.[1]?.meta?.changes||0}));
+  console.log(JSON.stringify({event:"job_lifecycle_sweep",deadlineExpired,movedToReview:reviewResult?.meta?.changes||0}));
  },
  async fetch(request,env) {
   const url=new URL(request.url);
