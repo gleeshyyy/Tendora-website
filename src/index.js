@@ -354,7 +354,7 @@ async function api(request,env) {
   const counts=await env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN read_at IS NULL THEN 1 ELSE 0 END) AS unread FROM admin_notifications").first();
   return json({notifications:rows.results||[],totalCount:Number(counts?.total||0),unreadCount:Number(counts?.unread||0),offset,limit});
  }
- const adminNotificationRead=path.match(/^\\/api\\/admin\\/notifications\\/([a-f0-9-]+)\\/read$/i);
+ const adminNotificationRead=path.match(/^\/api\/admin\/notifications\/([a-f0-9-]+)\/read$/i);
  if(adminNotificationRead && method==="POST") {
   if(!["owner","admin"].includes(admin.role)) return json({error:"Only an Owner or Admin can update notifications."},403);
   if(!sameOrigin(request)) return json({error:"Invalid request origin."},403);
