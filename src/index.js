@@ -202,6 +202,16 @@ async function expireDueJobs(env,now=new Date().toISOString()){
  return due.length;
 }
 
+let adminLoginNotificationsSchemaPromise=null;
+async function ensureAdminLoginNotifications(env){
+ if(!adminLoginNotificationsSchemaPromise){adminLoginNotificationsSchemaPromise=(async()=>{
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS admin_login_notifications (id TEXT PRIMARY KEY, admin_id TEXT NOT NULL, display_name TEXT NOT NULL, role TEXT NOT NULL, created_at TEXT NOT NULL)").run();
+  await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_admin_login_notifications_created ON admin_login_notifications(created_at DESC)").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS admin_notification_reads (notification_id TEXT NOT NULL, admin_id TEXT NOT NULL, read_at TEXT NOT NULL, PRIMARY KEY(notification_id,admin_id))").run();
+ })().catch(error=>{adminLoginNotificationsSchemaPromise=null;throw error});}
+ return adminLoginNotificationsSchemaPromise;
+}
+
 async function api(request,env) {
  const url=new URL(request.url), path=url.pathname, method=request.method;
  if(path==="/api/jobs" && method==="GET") {
@@ -351,23 +361,32 @@ async function api(request,env) {
  if(admin.password_reset_required && !(path==="/api/admin/me" && method==="GET") && !(path==="/api/admin/change-password" && method==="POST")) return json({error:"You must change your temporary password before continuing."},403);
 
  if(path==="/api/admin/notifications" && method==="GET") {
-  if(!["owner","admin"].includes(admin.role)) return json({error:"Only an Owner or Admin can access notifications."},403);
   await expireDueJobs(env);
   await ensureAdminNotifications(env);
+  await ensureAdminLoginNotifications(env);
   const limit=15,offset=Math.max(0,Math.min(100000,Number.parseInt(url.searchParams.get("offset")||"0",10)||0));
-  const rows=await env.DB.prepare("SELECT id,job_id,title,created_at,read_at FROM admin_notifications ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?").bind(limit,offset).all();
-  const counts=await env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN read_at IS NULL THEN 1 ELSE 0 END) AS unread FROM admin_notifications").first();
-  return json({notifications:rows.results||[],totalCount:Number(counts?.total||0),unreadCount:Number(counts?.unread||0),offset,limit});
+  const unionSql="SELECT n.id,'expired_job' AS type,n.job_id,NULL AS actor_id,NULL AS actor_name,NULL AS actor_role,n.created_at,COALESCE((SELECT r.read_at FROM admin_notification_reads r WHERE r.notification_id=n.id AND r.admin_id=?),n.read_at) AS read_at,n.title AS job_title FROM admin_notifications n UNION ALL SELECT l.id,'login' AS type,NULL AS job_id,l.admin_id AS actor_id,l.display_name AS actor_name,l.role AS actor_role,l.created_at,r.read_at,NULL AS job_title FROM admin_login_notifications l LEFT JOIN admin_notification_reads r ON r.notification_id=l.id AND r.admin_id=? WHERE (? IN ('owner','admin') OR l.admin_id=?)";
+  const rows=await env.DB.prepare("SELECT * FROM ("+unionSql+") ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?").bind(admin.id,admin.id,admin.role,admin.id,limit,offset).all();
+  const counts=await env.DB.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN read_at IS NULL THEN 1 ELSE 0 END) AS unread FROM ("+unionSql+")").bind(admin.id,admin.id,admin.role,admin.id).first();
+  const notifications=(rows.results||[]).map(n=>n.type==="login"?{...n,title:n.actor_id===admin.id?"You ("+(n.actor_role==="reviewer"?"Viewer":n.actor_role.charAt(0).toUpperCase()+n.actor_role.slice(1))+") have logged in successfully.":n.actor_name+" ("+(n.actor_role==="reviewer"?"Viewer":n.actor_role.charAt(0).toUpperCase()+n.actor_role.slice(1))+") has logged in successfully."}:{...n,title:n.job_title+" job has expired."});
+  return json({notifications,totalCount:Number(counts?.total||0),unreadCount:Number(counts?.unread||0),offset,limit});
  }
  const adminNotificationRead=path.match(/^\/api\/admin\/notifications\/([a-f0-9-]+)\/read$/i);
  if(adminNotificationRead && method==="POST") {
-  if(!["owner","admin"].includes(admin.role)) return json({error:"Only an Owner or Admin can update notifications."},403);
   if(!sameOrigin(request)) return json({error:"Invalid request origin."},403);
   await ensureAdminNotifications(env);
+  await ensureAdminLoginNotifications(env);
   const id=adminNotificationRead[1],now=new Date().toISOString();
-  await env.DB.prepare("UPDATE admin_notifications SET read_at=COALESCE(read_at,?) WHERE id=?").bind(now,id).run();
-  const counts=await env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN read_at IS NULL THEN 1 ELSE 0 END) AS unread FROM admin_notifications").first();
-  return json({ok:true,unreadCount:Number(counts?.unread||0)});
+  const login=await env.DB.prepare("SELECT id,admin_id FROM admin_login_notifications WHERE id=?").bind(id).first();
+  if(login){
+   if(!["owner","admin"].includes(admin.role)&&login.admin_id!==admin.id)return json({error:"Notification not found."},404);
+   await env.DB.prepare("INSERT OR IGNORE INTO admin_notification_reads(notification_id,admin_id,read_at) VALUES(?,?,?)").bind(id,admin.id,now).run();
+  }else{
+   const exists=await env.DB.prepare("SELECT id FROM admin_notifications WHERE id=?").bind(id).first();
+   if(!exists)return json({error:"Notification not found."},404);
+   await env.DB.prepare("INSERT OR IGNORE INTO admin_notification_reads(notification_id,admin_id,read_at) VALUES(?,?,?)").bind(id,admin.id,now).run();
+  }
+  return json({ok:true});
  }
  if(path==="/api/admin/messages" && method==="GET") {
   if(!["owner","admin"].includes(admin.role)) return json({error:"Only an Owner or Admin can access contact messages."},403);
@@ -434,7 +453,7 @@ async function api(request,env) {
   return json({ok:true,admin:updated});
  }
  if(path==="/api/admin/administrators" && method==="GET") {
-  if(admin.role!=="owner") return json({error:"Only the Owner can manage administrator accounts."},403);
+  if(!["owner","admin"].includes(admin.role)) return json({error:"Only an Owner or Admin can view administrator accounts."},403);
   const rows=await env.DB.prepare("SELECT id,email,display_name,role,status,created_at,last_login_at FROM admins ORDER BY CASE role WHEN 'owner' THEN 0 WHEN 'admin' THEN 1 WHEN 'editor' THEN 2 ELSE 3 END,display_name").all();
   return json({administrators:rows.results||[]});
  }
@@ -780,6 +799,10 @@ async function createSession(adminId,request,env) {
  await env.DB.prepare("INSERT INTO admin_sessions(id,admin_id,token_hash,expires_at) VALUES(?,?,?,?)").bind(id,adminId,tokenHash,expires).run();
  await env.DB.prepare("UPDATE admins SET last_login_at=?,updated_at=? WHERE id=?").bind(new Date().toISOString(),new Date().toISOString(),adminId).run();
  const admin=await env.DB.prepare("SELECT id,email,display_name,role,status,password_reset_required FROM admins WHERE id=?").bind(adminId).first();
+ if(admin && admin.role!=="owner"){
+  await ensureAdminLoginNotifications(env);
+  await env.DB.prepare("INSERT INTO admin_login_notifications(id,admin_id,display_name,role,created_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),admin.id,admin.display_name,admin.role,new Date().toISOString()).run();
+ }
  return json({ok:true,admin},200,{"set-cookie":cookie(token)});
 }
 
