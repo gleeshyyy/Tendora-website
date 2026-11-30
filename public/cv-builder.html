@@ -26,6 +26,74 @@ main{padding:34px 0 60px}.intro{margin-bottom:24px}.eyebrow{color:var(--blue);fo
 /* Tendora mobile usability baseline */
 html{max-width:100%;overflow-x:hidden}body{max-width:100%;overflow-x:hidden}img,svg,canvas,video{max-width:100%;height:auto}input,select,textarea,button{max-width:100%;font:inherit}button,a,input,select,textarea{touch-action:manipulation}button,input[type="button"],input[type="submit"],.btn,.apply{min-height:42px}
 @media(max-width:640px){header .nav{gap:10px;flex-wrap:wrap}header .back{font-size:13px}main,.main{padding-top:28px}.panel,.card{border-radius:13px}.panel{padding:16px!important}.settings{grid-template-columns:minmax(0,1fr)!important}.filters{grid-template-columns:minmax(0,1fr)!important}input,select,textarea{font-size:16px!important;min-width:0}button,.btn,.apply{min-height:44px}.wrap{max-width:100%}}
+
+/* Mobile fit and overflow corrections */
+*,*::before,*::after{min-width:0}
+.layout,.editor,.preview-shell,.panel,.paper,.side,.maincv{min-width:0;max-width:100%}
+input,select,textarea{display:block;width:100%;max-width:100%;min-width:0}
+.field,.repeat-entry,.group,.skill-add-row,.date-grid,.two{min-width:0;max-width:100%}
+@media(max-width:640px){
+  .wrap{width:calc(100% - 20px)}
+  main{padding:18px 0 36px}
+  .intro{margin-bottom:16px}
+  .intro h1{font-size:27px;line-height:1.15}
+  .intro p{font-size:13px}
+  .panel{padding:13px!important}
+  .panel h2{font-size:16px}
+  .hint{font-size:11px;line-height:1.4}
+  .group{padding:13px 0}
+  .group h3{font-size:12px;margin-bottom:9px}
+  .field{margin-bottom:10px}
+  label{font-size:10px;line-height:1.35}
+  input,select,textarea{font-size:15px!important;padding:9px 10px;line-height:1.35}
+  textarea{min-height:76px}
+  .two,.date-grid{grid-template-columns:minmax(0,1fr)}
+  .repeat-entry{padding:10px}
+  .delete-entry{font-size:12px;padding:6px 8px;min-height:34px}
+  .add-entry,.btn{font-size:12px;padding:9px 11px}
+  .toolbar{gap:7px}
+  .toolbar .btn{min-width:0}
+  .paper{width:100%;grid-template-columns:minmax(0,34%) minmax(0,66%);overflow:hidden}
+  .side{padding:15px 8px;overflow:hidden}
+  .maincv{padding:17px 10px;overflow:hidden}
+  .avatar,.avatar-hint{width:min(68px,100%);height:auto}
+  .avatar{height:68px}
+  .avatar-hint{margin-top:-12px}
+  .side h2{font-size:clamp(11px,3.4vw,15px);overflow-wrap:anywhere}
+  .role{font-size:9px;margin-bottom:15px}
+  .side h3{font-size:9px;letter-spacing:.6px;margin:14px 0 6px}
+  .side p,.side li,.language-line{font-size:8px;line-height:1.4}
+  .skill-tag{font-size:8px;padding:3px 5px}
+  .maincv .cv-name{font-size:clamp(16px,5vw,21px);overflow-wrap:anywhere}
+  .maincv .headline{font-size:9px;margin:6px 0 16px;overflow-wrap:anywhere}
+  .cvsection{margin-bottom:15px}
+  .cvsection h3{font-size:9px;letter-spacing:.6px;padding-bottom:5px;margin-bottom:7px}
+  .cvsection p{font-size:8px;line-height:1.45;overflow-wrap:anywhere}
+  .entry{grid-template-columns:minmax(0,1fr);column-gap:0;padding-bottom:7px;margin-bottom:7px}
+  .entry strong{font-size:9px;overflow-wrap:anywhere}
+  .entry small{font-size:8px;overflow-wrap:anywhere}
+  .entry .entry-meta{grid-column:1;grid-row:auto;text-align:left;white-space:normal}
+  .entry p{font-size:8px;overflow-wrap:anywhere}
+  .reference-entry strong{font-size:9px;overflow-wrap:anywhere}
+  .reference-role,.reference-contact{font-size:8px;overflow-wrap:anywhere;word-break:break-word}
+  .declaration{margin-top:16px}
+  .declaration p{font-size:8px}
+  .print-action{padding:0 2px}
+  .print-action .btn{width:100%;min-width:0}
+  .photo-editor{padding:10px}
+  .photo-editor-card{padding:14px;max-height:calc(100dvh - 20px);overflow-y:auto}
+  .photo-editor-actions{gap:7px}
+  .photo-editor-actions .btn{min-width:0;padding:9px 7px}
+}
+@media(max-width:360px){
+  .wrap{width:calc(100% - 16px)}
+  .paper{grid-template-columns:minmax(0,36%) minmax(0,64%)}
+  .side{padding:12px 6px}
+  .maincv{padding:14px 8px}
+  .avatar{width:58px;height:58px}
+  .side p,.side li,.language-line,.cvsection p,.entry p{font-size:7.5px}
+}
+
 </style>
 
 <link rel="canonical" href="https://tendora.gleesh.workers.dev/cv-builder">
