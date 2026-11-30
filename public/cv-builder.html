@@ -17,6 +17,9 @@ main{padding:34px 0 60px}.intro{margin-bottom:24px}.eyebrow{color:var(--blue);fo
 .repeat-list{display:grid;gap:12px}.skill-editor-list{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 10px}.skill-editor-chip{display:inline-flex;align-items:center;gap:6px;background:#eef2ff;color:#263d91;border-radius:999px;padding:5px 7px 5px 11px;font-size:12px;font-weight:700}.skill-remove{border:0;background:transparent;color:#5265a8;padding:0 2px;min-height:24px;font-size:17px;line-height:1}.skill-add-row{display:flex;gap:8px;align-items:center;margin-top:10px}.skill-add-row input{min-width:0;flex:1}.skill-suggestions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.skill-suggestion{border:1px solid #e2e7f1;background:#f8faff;color:#53617b;border-radius:999px;padding:5px 9px;font-size:11px;min-height:30px}.skill-suggestion:active{background:#eaf0ff;color:#263d91}.skill-ok{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:8px 13px;font-size:12px;font-weight:750;min-height:40px}.skill-tags{display:flex;flex-wrap:wrap;gap:6px}.skill-tag{display:inline-block;background:#273b68;color:#fff;border:1px solid #52658c;border-radius:999px;padding:4px 8px;font-size:9px;line-height:1.35;overflow-wrap:anywhere}.skill-preview-section{margin-top:20px}.language-list{display:grid;gap:5px}.language-line{font-size:10px;line-height:1.45;color:#e0e6f3;overflow-wrap:anywhere}.language-level{color:#b9c9f5}.skill-preview-section[hidden]{display:none!important}.repeat-entry{border:1px solid var(--line);border-radius:10px;padding:13px;background:#fbfcff}.repeat-entry .field{margin-bottom:10px}.entry-top{display:flex;justify-content:flex-end;margin-bottom:8px}.delete-entry{border:0;background:#fff0f0;color:#c62828;border-radius:8px;padding:7px 10px;min-height:36px;font-weight:750}.date-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.present-line{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px}.present-line input{width:16px;min-height:16px}.add-entry{width:100%;margin-top:12px;border-style:dashed;color:var(--blue)}.privacy{font-size:11px;color:#64718a;margin:14px 2px 0}.privacy b{color:#2d7659}
 @media(max-width:900px){.layout{grid-template-columns:1fr}.preview-shell{position:static}.paper{max-width:700px;margin:auto}.preview-head{max-width:700px;margin:0 auto 9px}}
 @media(max-width:520px){.wrap{width:calc(100% - 22px)}main{padding-top:24px}.panel{padding:16px}.two{grid-template-columns:1fr}.paper{grid-template-columns:34% 66%;min-height:650px}.side{padding:20px 12px}.maincv{padding:23px 15px}.maincv .cv-name{font-size:21px}.side h2{font-size:16px}.side p,.side li,.entry p,.cvsection p{font-size:9px}.toolbar{justify-content:stretch}.toolbar .btn{flex:1}}
+.print-action{display:flex;justify-content:center;margin:14px auto 0;max-width:700px}.print-action .btn{min-width:190px}
+.photo-editor[hidden]{display:none!important}.photo-editor{position:fixed;inset:0;z-index:9999;background:#101b35b8;display:flex;align-items:center;justify-content:center;padding:16px}.photo-editor-card{width:min(100%,390px);background:#fff;border-radius:16px;padding:18px;box-shadow:0 20px 60px #0004}.photo-editor-card h2{margin:0 0 5px;font-size:18px;color:var(--navy)}.photo-editor-card p{margin:0 0 14px;color:var(--muted);font-size:12px}.photo-crop-stage{width:min(100%,280px);aspect-ratio:1;margin:0 auto 14px;overflow:hidden;border-radius:12px;background:#e9edf5;touch-action:none}.photo-crop-stage canvas{display:block;width:100%;height:100%;max-width:none;touch-action:none;cursor:grab}.photo-crop-stage canvas:active{cursor:grabbing}.photo-zoom{display:block;margin:0 0 14px}.photo-zoom label{font-size:12px}.photo-zoom input{width:100%;padding:0;min-height:24px}.photo-editor-actions{display:flex;gap:9px;justify-content:flex-end}.photo-editor-actions .btn{flex:1}
+@media print{.print-action,.photo-editor{display:none!important}}
 @page{size:A4;margin:0}
 @media print{body{background:#fff}.top,.tendora-shared-header,.tendora-shared-footer,footer,.intro,.toolbar,.editor,.preview-head,.privacy{display:none!important}main{padding:0}.wrap{width:100%;margin:0}.layout{display:block}.preview-shell{position:static}.paper{width:210mm;min-height:297mm;margin:0;border:0;box-shadow:none;break-after:avoid}.side{print-color-adjust:exact;-webkit-print-color-adjust:exact}.avatar-hint{display:none!important}.avatar-add-mark{display:none!important}.maincv,.side{padding-top:16mm;padding-bottom:16mm}.cvsection,.entry{break-inside:avoid}}
 
@@ -69,6 +72,16 @@ html{max-width:100%;overflow-x:hidden}body{max-width:100%;overflow-x:hidden}img,
 <section class="cvsection" id="educationPreviewSection"><h3 id="pEducationHeading">Education</h3><div id="pEducation"></div></section>
 <section class="cvsection" id="referencesPreviewSection" hidden><h3 id="pReferencesHeading">References</h3><div id="pReferences"></div></section><section class="cvsection declaration" id="declarationSection"><p id="pDeclarationText">I hereby declare that the information provided above is true and correct to the best of my knowledge.</p><strong id="pDeclarationName"></strong></section></div>
 </article>
+<div class="photo-editor" id="photoEditor" hidden role="dialog" aria-modal="true" aria-labelledby="photoEditorTitle">
+ <div class="photo-editor-card">
+  <h2 id="photoEditorTitle">Adjust profile photo</h2>
+  <p id="photoEditorHint">Drag the photo to reposition it. Use the slider to zoom.</p>
+  <div class="photo-crop-stage"><canvas id="photoCropCanvas" width="560" height="560"></canvas></div>
+  <div class="photo-zoom"><label id="photoZoomLabel" for="photoZoom">Zoom</label><input id="photoZoom" type="range" min="1" max="3" step="0.01" value="1"></div>
+  <div class="photo-editor-actions"><button class="btn" id="photoCancelBtn" type="button">Cancel</button><button class="btn primary" id="photoApplyBtn" type="button">Use photo</button></div>
+ </div>
+</div>
+<div class="print-action"><button class="btn primary" id="printBtnBottom" type="button">Print / Save as PDF</button></div>
 <p class="privacy" id="privacyNote"><b>Private by design:</b> your CV details are processed in this browser and are not uploaded to Tendora.</p>
 </section>
 </div>
@@ -87,24 +100,51 @@ const rw={pageTitle:"Gutunganya CV",pageSub:"Kora CV isukuye kandi y'umwuga, uyi
 let lang="en";
 function val(id){return $(id).value.trim()}
 function titleCaseFullName(value){return value.split(/(\s+)/).map(part=>{if(!part.trim())return part;return part.split(/([-'’])/).map(piece=>{if(!piece||/^[-'’]$/.test(piece))return piece;return piece.charAt(0).toLocaleUpperCase()+piece.slice(1).toLocaleLowerCase()}).join("")}).join("")}
+let cropImage=null,cropZoom=1,cropOffsetX=0,cropOffsetY=0,cropPointer=null;
+const cropCanvas=$("photoCropCanvas"),cropCtx=cropCanvas.getContext("2d"),cropSize=cropCanvas.width;
+function drawPhotoCrop(){
+ if(!cropImage)return;
+ cropCtx.clearRect(0,0,cropSize,cropSize);cropCtx.fillStyle="#e9edf5";cropCtx.fillRect(0,0,cropSize,cropSize);
+ const scale=Math.max(cropSize/cropImage.width,cropSize/cropImage.height)*cropZoom;
+ const w=cropImage.width*scale,h=cropImage.height*scale;
+ cropCtx.drawImage(cropImage,(cropSize-w)/2+cropOffsetX,(cropSize-h)/2+cropOffsetY,w,h);
+}
+function openPhotoEditor(source){
+ const image=new Image();
+ image.onload=()=>{
+  cropImage=image;cropZoom=1;cropOffsetX=0;cropOffsetY=0;$("photoZoom").value="1";
+  $("photoEditorTitle").textContent=lang==="en"?"Adjust profile photo":"Hindura ifoto yawe";
+  $("photoEditorHint").textContent=lang==="en"?"Drag the photo to reposition it. Use the slider to zoom.":"Kurura ifoto uyishyire aho ushaka. Koresha akanyerezo wongere cyangwa ugabanye ingano yayo.";
+  $("photoZoomLabel").textContent=lang==="en"?"Zoom":"Ingano";
+  $("photoCancelBtn").textContent=lang==="en"?"Cancel":"Reka";
+  $("photoApplyBtn").textContent=lang==="en"?"Use photo":"Emeza ifoto";
+  $("photoEditor").hidden=false;drawPhotoCrop();
+ };
+ image.onerror=()=>alert(lang==="en"?"That image could not be opened.":"Iyo foto ntiyashoboye gufunguka.");
+ image.src=source;
+}
+function closePhotoEditor(){$("photoEditor").hidden=true;cropImage=null;cropPointer=null}
 $("avatarUpload").addEventListener("click",()=>$("photoInput").click());
+$("avatarHint").addEventListener("click",()=>$("photoInput").click());
 $("photoInput").addEventListener("change",event=>{
  const file=event.target.files&&event.target.files[0];if(!file)return;
  if(!file.type.startsWith("image/")){alert(lang==="en"?"Choose an image file.":"Hitamo ifoto.");event.target.value="";return}
  const reader=new FileReader();
- reader.onload=()=>{
-  const source=new Image();
-  source.onload=()=>{
-   const canvas=document.createElement("canvas"),size=480;canvas.width=size;canvas.height=size;
-   const ctx=canvas.getContext("2d"),scale=Math.max(size/source.width,size/source.height),w=source.width*scale,h=source.height*scale;
-   ctx.drawImage(source,(size-w)/2,(size-h)/2,w,h);
-   profilePhoto=canvas.toDataURL("image/jpeg",.82);render();saveDraft();
-  };
-  source.onerror=()=>alert(lang==="en"?"That image could not be opened.":"Iyo foto ntiyashoboye gufunguka.");
-  source.src=reader.result;
- };
+ reader.onload=()=>openPhotoEditor(reader.result);
  reader.onerror=()=>alert(lang==="en"?"Could not read that image.":"Ntibyashobotse gusoma iyo foto.");
  reader.readAsDataURL(file);
+});
+$("photoZoom").addEventListener("input",event=>{cropZoom=Number(event.target.value)||1;drawPhotoCrop()});
+cropCanvas.addEventListener("pointerdown",event=>{if(!cropImage)return;cropPointer={id:event.pointerId,x:event.clientX,y:event.clientY};cropCanvas.setPointerCapture(event.pointerId)});
+cropCanvas.addEventListener("pointermove",event=>{if(!cropPointer||cropPointer.id!==event.pointerId)return;const rect=cropCanvas.getBoundingClientRect(),factor=cropSize/rect.width;cropOffsetX+=(event.clientX-cropPointer.x)*factor;cropOffsetY+=(event.clientY-cropPointer.y)*factor;cropPointer.x=event.clientX;cropPointer.y=event.clientY;drawPhotoCrop()});
+["pointerup","pointercancel","lostpointercapture"].forEach(type=>cropCanvas.addEventListener(type,()=>{cropPointer=null}));
+$("photoCancelBtn").addEventListener("click",()=>{closePhotoEditor();$("photoInput").value=""});
+$("photoEditor").addEventListener("click",event=>{if(event.target===$("photoEditor")){$("photoInput").value="";closePhotoEditor()}});
+$("photoApplyBtn").addEventListener("click",()=>{
+ if(!cropImage)return;
+ const output=document.createElement("canvas");output.width=480;output.height=480;const ctx=output.getContext("2d"),scale=Math.max(480/cropImage.width,480/cropImage.height)*cropZoom,w=cropImage.width*scale,h=cropImage.height*scale,factor=480/cropSize;
+ ctx.drawImage(cropImage,(cropSize-w)/2*factor+cropOffsetX*factor,(cropSize-h)/2*factor+cropOffsetY*factor,w*factor,h*factor);
+ profilePhoto=output.toDataURL("image/jpeg",.84);render();saveDraft();closePhotoEditor();$("photoInput").value="";
 });
 $("fullName").addEventListener("input",event=>{const input=event.target,start=input.selectionStart,end=input.selectionEnd;const next=titleCaseFullName(input.value);if(next!==input.value){input.value=next;try{input.setSelectionRange(start,end)}catch{}}render();saveDraft()});
 $("fullName").addEventListener("blur",event=>{event.target.value=titleCaseFullName(event.target.value.trim());render();saveDraft()});
@@ -273,7 +313,7 @@ document.addEventListener("input",event=>{if(event.target.closest(".editor"))sav
 document.addEventListener("change",event=>{if(event.target.closest(".editor"))saveDraft()});
 $("langBtn").addEventListener("click",()=>setLang(lang==="en"?"rw":"en"));
 $("clearBtn").addEventListener("click",()=>{if(confirm(lang==="en"?"Clear all CV details?":"Urashaka gusiba amakuru yose ya CV?")){ids.forEach(id=>$(id).value="");profilePhoto="";$("photoInput").value="";experienceItems=[];nextExperienceId=1;educationItems=[];nextEducationId=1;skillItems=[];languageItems=[];nextLanguageId=1;referenceItems=[];nextReferenceId=1;$("skillInputHost").replaceChildren();try{localStorage.removeItem("tendora_cv_builder_draft_v1")}catch{}renderExperienceForm();renderEducationForm();renderSkillForm();renderLanguageForm();renderLanguagesPreview();renderReferenceForm();renderReferencesPreview();render()}});
-$("printBtn").addEventListener("click",()=>window.print());
+["printBtn","printBtnBottom"].forEach(id=>$(id).addEventListener("click",()=>window.print()));
 restoreDraft();setLang(lang);renderExperienceForm();renderEducationForm();renderSkillForm();renderLanguageForm();renderReferenceForm();renderExperiencePreview();renderEducationPreview();renderSkillsPreview();renderLanguagesPreview();renderReferencesPreview();saveDraft();
 </script>
 </body>
