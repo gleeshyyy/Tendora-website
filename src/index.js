@@ -192,7 +192,7 @@ async function expireDueJobs(env,now=new Date().toISOString()){
  const statements=[];
  for(const job of due){
   statements.push(env.DB.prepare("UPDATE jobs SET status='expired',updated_at=? WHERE id=? AND status='published'").bind(now,job.id));
-  statements.push(env.DB.prepare("INSERT OR IGNORE INTO admin_notifications(id,job_id,title,created_at) SELECT ?,id,title,? FROM jobs WHERE id=? AND status='expired' AND updated_at=?").bind(crypto.randomUUID(),job.title,now,job.id,now));
+  statements.push(env.DB.prepare("INSERT OR IGNORE INTO admin_notifications(id,job_id,title,created_at) SELECT ?,id,title,? FROM jobs WHERE id=? AND status='expired' AND updated_at=?").bind(crypto.randomUUID(),now,job.id,now));
  }
  await env.DB.batch(statements);
  return due.length;
