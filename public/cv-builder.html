@@ -19,7 +19,7 @@ main{padding:34px 0 60px}.intro{margin-bottom:24px}.eyebrow{color:var(--blue);fo
 @media(max-width:520px){.wrap{width:calc(100% - 22px)}main{padding-top:24px}.panel{padding:16px}.two{grid-template-columns:1fr}.paper{grid-template-columns:34% 66%;min-height:650px}.side{padding:20px 12px}.maincv{padding:23px 15px}.maincv .cv-name{font-size:21px}.side h2{font-size:16px}.side p,.side li,.entry p,.cvsection p{font-size:9px}.toolbar{justify-content:stretch}.toolbar .btn{flex:1}}
 .print-action{display:flex;justify-content:center;margin:14px auto 0;max-width:700px}.print-action .btn{min-width:190px}
 .photo-editor[hidden]{display:none!important}.photo-editor{position:fixed;inset:0;z-index:9999;background:#101b35b8;display:flex;align-items:center;justify-content:center;padding:16px}.photo-editor-card{width:min(100%,390px);background:#fff;border-radius:16px;padding:18px;box-shadow:0 20px 60px #0004}.photo-editor-card h2{margin:0 0 5px;font-size:18px;color:var(--navy)}.photo-editor-card p{margin:0 0 14px;color:var(--muted);font-size:12px}.photo-crop-stage{width:min(100%,280px);aspect-ratio:1;margin:0 auto 14px;overflow:hidden;border-radius:12px;background:#e9edf5;touch-action:none}.photo-crop-stage canvas{display:block;width:100%;height:100%;max-width:none;touch-action:none;cursor:grab}.photo-crop-stage canvas:active{cursor:grabbing}.photo-zoom{display:block;margin:0 0 14px}.photo-zoom label{font-size:12px}.photo-zoom input{width:100%;padding:0;min-height:24px}.photo-editor-actions{display:flex;gap:9px;justify-content:flex-end}.photo-editor-actions .btn{flex:1}
-@media print{.print-action,.photo-editor,#tendora-chat-launcher,#tendora-chat-panel,#backToTop,#back-to-top,#scrollToTop,#scroll-to-top,.back-to-top,.scroll-to-top,.tendora-back-to-top,[aria-label="Back to top"],[title="Back to top"]{display:none!important}}
+@media print{#removePhotoBtn,.print-action,.photo-editor,#tendora-chat-launcher,#tendora-chat-panel,#backToTop,#back-to-top,#scrollToTop,#scroll-to-top,.back-to-top,.scroll-to-top,.tendora-back-to-top,[aria-label="Back to top"],[title="Back to top"]{display:none!important}}
 @page{size:A4;margin:0}
 @media print{body{background:#fff}.top,.tendora-shared-header,.tendora-shared-footer,footer,.intro,.toolbar,.editor,.preview-head,.privacy{display:none!important}main{padding:0}.wrap{width:100%;margin:0}.layout{display:block}.preview-shell{position:static}.paper{width:210mm;min-height:297mm;margin:0;border:0;box-shadow:none;break-after:avoid}.side{print-color-adjust:exact;-webkit-print-color-adjust:exact}.avatar-hint{display:none!important}.avatar-add-mark{display:none!important}.maincv,.side{padding-top:16mm;padding-bottom:16mm}.cvsection,.entry{break-inside:avoid}}
 
@@ -401,6 +401,19 @@ $("printBtnBottom").addEventListener("click",()=>{
 });
 window.addEventListener("afterprint",()=>{document.title=originalDocumentTitle});
 restoreDraft();setLang(lang);renderExperienceForm();renderEducationForm();renderSkillForm();renderLanguageForm();renderReferenceForm();renderExperiencePreview();renderEducationPreview();renderSkillsPreview();renderLanguagesPreview();renderReferencesPreview();saveDraft();
+
+// Preserve the editor's scroll position across refreshes in the same tab.
+const cvScrollKey="tendora_cv_builder_scroll_v1";
+const saveScrollPosition=()=>{try{sessionStorage.setItem(cvScrollKey,String(window.scrollY||window.pageYOffset||0))}catch{}};
+window.addEventListener("scroll",saveScrollPosition,{passive:true});
+window.addEventListener("pagehide",saveScrollPosition);
+try{
+ const savedScroll=Number(sessionStorage.getItem(cvScrollKey));
+ if(Number.isFinite(savedScroll)&&savedScroll>0){
+  requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,savedScroll)));
+ }
+}catch{}
+
 </script>
 </body>
 </html>
