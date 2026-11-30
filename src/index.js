@@ -180,8 +180,8 @@ async function ensureAdminNotifications(env){
 function jobDeadlineTimestamp(value){
  if(!value)return NaN;
  const raw=String(value).trim();
- if(/^\\d{4}-\\d{2}-\\d{2}$/.test(raw))return Date.parse(raw+"T00:00:00+02:00");
- if(/^\\d{4}-\\d{2}-\\d{2}[ T]\\d{2}:\\d{2}(:\\d{2})?$/.test(raw))return Date.parse(raw.replace(" ","T")+(raw.length===16?":00":"")+"+02:00");
+ if(/^\d{4}-\d{2}-\d{2}$/.test(raw))return Date.parse(raw+"T00:00:00+02:00");
+ if(/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/.test(raw))return Date.parse(raw.replace(" ","T")+(raw.length===16?":00":"")+"+02:00");
  return Date.parse(raw);
 }
 async function expireDueJobs(env,now=new Date().toISOString()){
