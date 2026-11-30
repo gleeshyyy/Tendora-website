@@ -1,4 +1,4 @@
-const SESSION_SECONDS = 60 * 60 * 12;
+const SESSION_SECONDS = 5 * 60;
 const PBKDF2_ITERATIONS = 100000;
 const json = (data, status=200, headers={}) => new Response(JSON.stringify(data), {status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...headers}});
 const b64url = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -458,6 +458,13 @@ async function api(request,env) {
   return new Response(object.body,{headers:{"content-type":row.attachment_type||"application/octet-stream","cache-control":"private, no-store","x-content-type-options":"nosniff"}});
  }
 
+ if(path==="/api/admin/session/heartbeat" && method==="POST") {
+  if(!sameOrigin(request)) return json({error:"Invalid request origin."},403);
+  const token=cookieToken(request);
+  const expires=new Date(Date.now()+SESSION_SECONDS*1000).toISOString();
+  await env.DB.prepare("UPDATE admin_sessions SET expires_at=? WHERE token_hash=?").bind(expires,await digest(token)).run();
+  return json({ok:true},200,{"set-cookie":cookie(token)});
+ }
  if(path==="/api/admin/me" && method==="GET") return json({admin});
  if(path==="/api/admin/change-password" && method==="POST") {
   if(!sameOrigin(request)) return json({error:"Invalid request origin."},403);
