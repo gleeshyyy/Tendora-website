@@ -773,6 +773,36 @@ export default {
  },
  async fetch(request,env) {
   const url=new URL(request.url);
+  if(url.pathname==="/sitemap.xml" && request.method==="GET") {
+   const fixed=[
+    ["https://tendora.gleesh.workers.dev/","2026-11-20"],
+    ["https://tendora.gleesh.workers.dev/jobs","2026-11-20"],
+    ["https://tendora.gleesh.workers.dev/privacy-policy","2026-11-21"],
+    ["https://tendora.gleesh.workers.dev/terms-of-use","2026-11-21"]
+   ];
+   const paths={
+    "cv-builder":"cv-builder",
+    "cover-letter-builder":"cover-letter-builder",
+    "merge-pdf":"merge-pdf",
+    "split-pdf":"split-pdf",
+    "pdf-to-word":"pdf-to-word",
+    "pdf-to-images":"pdf-to-images",
+    "compress-pdf":"compress-pdf",
+    "add-page-numbers":"add-page-numbers",
+    "word-to-pdf":"word-to-pdf",
+    "text-to-pdf":"text-to-pdf",
+    "image-to-pdf":"image-to-pdf",
+    "image-converter":"image-converter",
+    "image-compressor":"image-compressor",
+    "qr-code-generator":"qr-code-generator",
+    "png-to-jpg":"png-to-jpg"
+   };
+   const enabled=await env.DB.prepare("SELECT tool_key FROM tool_settings WHERE enabled=1").all();
+   const toolUrls=(enabled.results||[]).map(row=>paths[row.tool_key]).filter(Boolean).map(path=>"https://tendora.gleesh.workers.dev/"+path);
+   const entries=[...fixed.map(([loc,lastmod])=>"<url><loc>"+loc+"</loc><lastmod>"+lastmod+"</lastmod></url>"),...toolUrls.map(loc=>"<url><loc>"+loc+"</loc></url>")];
+   const xml='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+entries.map(entry=>"  "+entry).join("\n")+"\n</urlset>";
+   return new Response(xml,{status:200,headers:{"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=300, s-maxage=300"}});
+  }
   if(["/background-remover","/background-remover/","/background-remover.html"].includes(url.pathname)||url.pathname.startsWith("/hf-models/")) return new Response("Not found.",{status:404,headers:{"cache-control":"no-store"}});
   if(url.pathname==="/admin" || url.pathname==="/admin/") { const adminUrl=new URL("/admin-panel",url); const adminRequest=new Request(adminUrl,request); const adminResponse=await env.ASSETS.fetch(adminRequest); const headers=new Headers(adminResponse.headers); headers.set("cache-control","no-store, no-cache, must-revalidate, max-age=0"); headers.set("cdn-cache-control","no-store"); headers.set("cloudflare-cdn-cache-control","no-store"); return new Response(adminResponse.body,{status:adminResponse.status,statusText:adminResponse.statusText,headers}); }
   if(url.pathname.startsWith("/api/")) {
