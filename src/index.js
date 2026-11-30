@@ -392,14 +392,18 @@ async function api(request,env) {
   await ensureAdminLoginNotifications(env);
   const id=adminNotificationRead[1],now=new Date().toISOString();
   const login=await env.DB.prepare("SELECT id,admin_id FROM admin_login_notifications WHERE id=?").bind(id).first();
+  let notificationType,readResult;
   if(login){
    if(!["owner","admin"].includes(admin.role)&&login.admin_id!==admin.id)return json({error:"Notification not found."},404);
-   await env.DB.prepare("INSERT OR IGNORE INTO admin_notification_reads(notification_id,admin_id,read_at) VALUES(?,?,?)").bind(id,admin.id,now).run();
+   notificationType="login";
+   readResult=await env.DB.prepare("INSERT OR IGNORE INTO admin_notification_reads(notification_id,admin_id,read_at) VALUES(?,?,?)").bind(id,admin.id,now).run();
   }else{
    const exists=await env.DB.prepare("SELECT id FROM admin_notifications WHERE id=?").bind(id).first();
    if(!exists)return json({error:"Notification not found."},404);
-   await env.DB.prepare("INSERT OR IGNORE INTO admin_notification_reads(notification_id,admin_id,read_at) VALUES(?,?,?)").bind(id,admin.id,now).run();
+   notificationType="expired_job";
+   readResult=await env.DB.prepare("INSERT OR IGNORE INTO admin_notification_reads(notification_id,admin_id,read_at) VALUES(?,?,?)").bind(id,admin.id,now).run();
   }
+  if(Number(readResult?.meta?.changes||0)>0)await audit(env,admin.id,"notification_marked_read","notification",id,{type:notificationType});
   return json({ok:true});
  }
  if(path==="/api/admin/messages" && method==="GET") {
