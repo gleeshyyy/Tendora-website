@@ -809,6 +809,7 @@ export default {
   const now=new Date().toISOString();
   const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Kigali",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
   const deadlineExpired=await expireDueJobs(env,now);
+  if(controller.cron==="* * * * *"){console.log(JSON.stringify({event:"job_deadline_sweep",deadlineExpired}));return;}
   const noDeadlineReview=env.DB.prepare("UPDATE jobs SET status='pending_approval',updated_at=? WHERE status='published' AND (deadline IS NULL OR deadline='') AND published_at IS NOT NULL AND datetime(published_at)<=datetime('now','-14 days')");
   const reviewResult=await noDeadlineReview.run();
   const expiredImages=await env.DB.prepare("SELECT id,attachment_key FROM chat_messages WHERE attachment_key IS NOT NULL AND attachment_expires_at IS NOT NULL AND attachment_expires_at<=? LIMIT 100").bind(now).all();
