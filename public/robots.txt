@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
+Allow: /api/tools
+Allow: /api/jobs
 Disallow: /api/
 Disallow: /background-remover
 
