@@ -348,6 +348,7 @@ async function api(request,env) {
 
  if(path==="/api/admin/notifications" && method==="GET") {
   if(!["owner","admin"].includes(admin.role)) return json({error:"Only an Owner or Admin can access notifications."},403);
+  await expireDueJobs(env);
   await ensureAdminNotifications(env);
   const limit=15,offset=Math.max(0,Math.min(100000,Number.parseInt(url.searchParams.get("offset")||"0",10)||0));
   const rows=await env.DB.prepare("SELECT id,job_id,title,created_at,read_at FROM admin_notifications ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?").bind(limit,offset).all();
