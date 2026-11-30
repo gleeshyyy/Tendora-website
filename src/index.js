@@ -595,7 +595,7 @@ async function api(request,env) {
   const binds=[action,action,search,like];
   const totalRow=await env.DB.prepare("SELECT COUNT(*) AS total FROM admin_audit_logs l LEFT JOIN admins a ON a.id=l.admin_id"+where).bind(...binds).first();
   const total=Number(totalRow?.total||0), totalPages=Math.max(1,Math.ceil(total/limit)), safePage=Math.min(page,totalPages), offset=(safePage-1)*limit;
-  const rows=await env.DB.prepare("SELECT l.id,l.action,l.entity_type,l.entity_id,l.details_json,l.created_at,a.display_name AS admin_name,a.email AS admin_email FROM admin_audit_logs l LEFT JOIN admins a ON a.id=l.admin_id"+where+" ORDER BY l.created_at DESC,l.id DESC LIMIT ? OFFSET ?").bind(...binds,limit,offset).all();
+  const rows=await env.DB.prepare("SELECT l.id,l.action,l.entity_type,l.entity_id,l.details_json,l.created_at,a.display_name AS admin_name,a.email AS admin_email,a.role AS admin_role FROM admin_audit_logs l LEFT JOIN admins a ON a.id=l.admin_id"+where+" ORDER BY l.created_at DESC,l.id DESC LIMIT ? OFFSET ?").bind(...binds,limit,offset).all();
   return json({logs:rows.results||[],total,page:safePage,totalPages,limit});
  }
  if(path==="/api/admin/rejected-records" && method==="GET") {
