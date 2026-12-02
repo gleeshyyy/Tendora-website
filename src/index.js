@@ -867,7 +867,7 @@ export default {
   const url=new URL(request.url);
   if(url.pathname==="/sitemap.xml" && request.method==="GET") {
    const fixed=[
-    ["https://tendora.gleesh.workers.dev/","2026-11-20"],
+    ["https://tendora.gleesh.workers.dev/","2026-12-01"],
     ["https://tendora.gleesh.workers.dev/jobs","2026-11-20"],
     ["https://tendora.gleesh.workers.dev/privacy-policy","2026-11-21"],
     ["https://tendora.gleesh.workers.dev/terms-of-use","2026-11-21"]
