@@ -3,6 +3,5 @@ Allow: /
 Allow: /api/tools
 Allow: /api/jobs
 Disallow: /api/
-Disallow: /background-remover
 
 Sitemap: https://tendora.gleesh.workers.dev/sitemap.xml
