@@ -1,4 +1,4 @@
-const SESSION_SECONDS = 7 * 24 * 60 * 60;
+const SESSION_SECONDS = 30 * 60;
 const PBKDF2_ITERATIONS = 100000;
 const json = (data, status=200, headers={}) => new Response(JSON.stringify(data), {status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...headers}});
 const b64url = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -11,7 +11,7 @@ const passwordHash = async (password,salt,iterations=PBKDF2_ITERATIONS) => {
 };
 const cookieToken = request => (request.headers.get("Cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith("tendora_admin="))?.slice("tendora_admin=".length)||"";
 const cookie = (token,maxAge=SESSION_SECONDS) => `tendora_admin=${token}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Strict`;
-const sameOrigin = request => { const origin=request.headers.get("Origin"); return !origin || origin===new URL(request.url).origin; };
+const sameOrigin = request => { const origin=request.headers.get("Origin"); return !!origin && origin===new URL(request.url).origin; };
 async function currentAdmin(request,env) {
  const token=cookieToken(request); if(!token) return null;
  const tokenHash=await digest(token);
@@ -239,15 +239,14 @@ async function api(request,env) {
  if(path==="/api/admin/setup" && method==="POST") {
   if(!sameOrigin(request)) return json({error:"Invalid request origin."},403);
   if(!env.ADMIN_SETUP_TOKEN) return json({error:"Initial setup is not enabled."},503);
-  const count=await env.DB.prepare("SELECT COUNT(*) AS count FROM admins").first();
-  if(Number(count.count)>0) return json({error:"Initial setup has already been completed."},409);
   const body=await request.json().catch(()=>null);
   if(!body || typeof body.setupToken!=="string" || body.setupToken!==env.ADMIN_SETUP_TOKEN) return json({error:"Invalid setup code."},403);
   const email=String(body.email||"").trim().toLowerCase(), name=String(body.name||"").trim(), password=String(body.password||"");
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || name.length<2 || password.length<8) return json({error:"Enter a valid email, name and password of at least 8 characters."},400);
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || name.length<2 || name.length>100 || password.length<8 || password.length>200) return json({error:"Enter a valid email, name and password of 8 to 200 characters."},400);
   const salt=randomToken(16), hash=await passwordHash(password,salt);
   const id=crypto.randomUUID();
-  await env.DB.prepare("INSERT INTO admins(id,email,display_name,password_hash,password_salt,password_iterations,role,status) VALUES(?,?,?,?,?,?, 'owner','active')").bind(id,email,name,hash,salt,PBKDF2_ITERATIONS).run();
+  const created=await env.DB.prepare("INSERT INTO admins(id,email,display_name,password_hash,password_salt,password_iterations,role,status) SELECT ?,?,?,?,?,?, 'owner','active' WHERE NOT EXISTS (SELECT 1 FROM admins) RETURNING id").bind(id,email,name,hash,salt,PBKDF2_ITERATIONS).first();
+  if(!created) return json({error:"Initial setup has already been completed."},409);
   await audit(env,id,"owner_account_created","admin",id,{email});
   return createSession(id,request,env);
  }
@@ -262,7 +261,7 @@ async function api(request,env) {
   const email=String(body?.email||"").trim().toLowerCase(), password=String(body?.password||"");
    if(password.length<8) return json({error:"Password must be at least 8 characters."},400);
   const admin=await env.DB.prepare("SELECT * FROM admins WHERE email=? AND status='active'").bind(email).first();
-  const candidate=admin?await passwordHash(password,admin.password_salt,admin.password_iterations):"";
+  const candidate=await passwordHash(password,admin?.password_salt||"tendora-login-dummy-salt",admin?.password_iterations||PBKDF2_ITERATIONS);
   if(!admin || candidate!==admin.password_hash) {
    if(!attempt || now-windowStart>=15*60*1000) await env.DB.prepare("INSERT INTO admin_login_attempts(ip_hash,attempt_count,window_started_at,last_attempt_at) VALUES(?,1,?,?) ON CONFLICT(ip_hash) DO UPDATE SET attempt_count=1,window_started_at=excluded.window_started_at,last_attempt_at=excluded.last_attempt_at").bind(ipHash,new Date().toISOString(),new Date().toISOString()).run();
    else await env.DB.prepare("UPDATE admin_login_attempts SET attempt_count=attempt_count+1,last_attempt_at=? WHERE ip_hash=?").bind(new Date().toISOString(),ipHash).run();
