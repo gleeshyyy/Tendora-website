@@ -220,6 +220,15 @@
 </div></section><section id="settingsView" class="hidden"><div class="panel"><h2>Settings</h2><p class="muted">Security and system settings will be added incrementally.</p></div></section>
 </main><div id="passwordRequiredOverlay" class="password-required-overlay hidden"><div class="password-required-card"><div class="brand">tendora<span>.</span></div><h2>Change your temporary password</h2><p class="muted">Your account is using a temporary password. Set a new password before accessing the administration panel.</p><form id="requiredPasswordForm"><label>Temporary / current password</label><input name="currentPassword" type="password" required minlength="8" autocomplete="current-password"><div class="password-guidance">Enter your temporary password (at least 8 characters).</div><label>New password</label><input name="newPassword" type="password" required minlength="8" autocomplete="new-password"><div class="password-guidance">Choose a new password with at least 8 characters. The field turns green when the requirement is met.</div><label>Confirm new password</label><input name="confirmPassword" type="password" required minlength="8" autocomplete="new-password"><div class="password-guidance">Re-enter your new password. It must match the new password above.</div><button class="btn full">Save new password</button></form><div id="requiredPasswordMessage" class="message" role="alert"></div></div></div></div>
 <script>
+(function(){
+ var box=document.getElementById("authDiagnostic");
+ function report(message){if(box){box.style.display="block";box.textContent="Diagnostic: "+message;}}
+ report("Early diagnostic script executed. Waiting for dashboard startup…");
+ window.addEventListener("error",function(e){report("JavaScript error: "+(e.message||"Unknown error")+" at line "+(e.lineno||"?")+".");});
+ window.addEventListener("unhandledrejection",function(e){var reason=e.reason;report("Unhandled startup rejection: "+(reason&&reason.message?reason.message:String(reason||"Unknown error"))+".");});
+})();
+</script>
+<script>
 const $=id=>document.getElementById(id);let currentAdmin=null,currentView="overview",adminDefaults={default_job_location:"Rwanda"};
 let adminLastActivity=0,adminHeartbeatAt=0,adminIdleTimer=null,adminSessionExpired=false;
 function stopAdminSessionMonitor(){if(adminIdleTimer)clearTimeout(adminIdleTimer);adminIdleTimer=null;adminLastActivity=0;adminHeartbeatAt=0}
