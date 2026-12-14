@@ -261,7 +261,7 @@ async function api(request,env) {
   const email=String(body?.email||"").trim().toLowerCase(), password=String(body?.password||"");
    if(password.length<8) return json({error:"Password must be at least 8 characters."},400);
   const admin=await env.DB.prepare("SELECT * FROM admins WHERE email=? AND status='active'").bind(email).first();
-  const candidate=admin?await passwordHash(password,admin.password_salt,admin.password_iterations):"";
+  const candidate=await passwordHash(password,admin?.password_salt||"tendora-login-dummy-salt",admin?.password_iterations||PBKDF2_ITERATIONS);
   if(!admin || candidate!==admin.password_hash) {
    if(!attempt || now-windowStart>=15*60*1000) await env.DB.prepare("INSERT INTO admin_login_attempts(ip_hash,attempt_count,window_started_at,last_attempt_at) VALUES(?,1,?,?) ON CONFLICT(ip_hash) DO UPDATE SET attempt_count=1,window_started_at=excluded.window_started_at,last_attempt_at=excluded.last_attempt_at").bind(ipHash,new Date().toISOString(),new Date().toISOString()).run();
    else await env.DB.prepare("UPDATE admin_login_attempts SET attempt_count=attempt_count+1,last_attempt_at=? WHERE ip_hash=?").bind(new Date().toISOString(),ipHash).run();
