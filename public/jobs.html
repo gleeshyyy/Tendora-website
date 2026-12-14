@@ -74,7 +74,8 @@ render=function(){tendoraOriginalJobRender();tendoraTranslateJobCards()};
 window.tendoraSetPageLanguage=function(lang){
  tendoraJobsLanguage=lang==="rw"?"rw":"en";const rw=tendoraJobsLanguage==="rw";document.documentElement.lang=tendoraJobsLanguage;
  const set=(selector,value)=>{const e=document.querySelector(selector);if(e)e.textContent=value};
- if(pagination)pagination.setAttribute("aria-label",rw?"Impapuro z'imyanya y’akazi":"Job pages");\n set(".back",rw?"← Garuka ku ntangiriro":"← Back to home");
+ if(pagination)pagination.setAttribute("aria-label",rw?"Impapuro z'imyanya y’akazi":"Job pages");
+ set(".back",rw?"← Garuka ku ntangiriro":"← Back to home");
  set(".intro .eyebrow",rw?"Amahirwe mu Rwanda":"Rwanda opportunities");
  set(".intro h1",rw?"Shaka akazi gashya.":"Find your next job.");
  set(".intro p",rw?"Reba imyanya y’akazi yatoranyijwe mu Rwanda. Suzuma ibisabwa n’igihe ntarengwa, hanyuma usabe akazi unyuze ku rubuga rw’umukoresha.":"Explore selected openings in Rwanda. Check the requirements and deadline, then apply through the employer's own recruitment website.");
