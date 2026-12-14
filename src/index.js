@@ -11,7 +11,7 @@ const passwordHash = async (password,salt,iterations=PBKDF2_ITERATIONS) => {
 };
 const cookieToken = request => (request.headers.get("Cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith("tendora_admin="))?.slice("tendora_admin=".length)||"";
 const cookie = (token,maxAge=SESSION_SECONDS) => `tendora_admin=${token}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Strict`;
-const sameOrigin = request => { const origin=request.headers.get("Origin"); return !origin || origin===new URL(request.url).origin; };
+const sameOrigin = request => { const origin=request.headers.get("Origin"); return !!origin && origin===new URL(request.url).origin; };
 async function currentAdmin(request,env) {
  const token=cookieToken(request); if(!token) return null;
  const tokenHash=await digest(token);
@@ -239,15 +239,14 @@ async function api(request,env) {
  if(path==="/api/admin/setup" && method==="POST") {
   if(!sameOrigin(request)) return json({error:"Invalid request origin."},403);
   if(!env.ADMIN_SETUP_TOKEN) return json({error:"Initial setup is not enabled."},503);
-  const count=await env.DB.prepare("SELECT COUNT(*) AS count FROM admins").first();
-  if(Number(count.count)>0) return json({error:"Initial setup has already been completed."},409);
   const body=await request.json().catch(()=>null);
   if(!body || typeof body.setupToken!=="string" || body.setupToken!==env.ADMIN_SETUP_TOKEN) return json({error:"Invalid setup code."},403);
   const email=String(body.email||"").trim().toLowerCase(), name=String(body.name||"").trim(), password=String(body.password||"");
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || name.length<2 || password.length<8) return json({error:"Enter a valid email, name and password of at least 8 characters."},400);
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || name.length<2 || name.length>100 || password.length<8 || password.length>200) return json({error:"Enter a valid email, name and password of 8 to 200 characters."},400);
   const salt=randomToken(16), hash=await passwordHash(password,salt);
   const id=crypto.randomUUID();
-  await env.DB.prepare("INSERT INTO admins(id,email,display_name,password_hash,password_salt,password_iterations,role,status) VALUES(?,?,?,?,?,?, 'owner','active')").bind(id,email,name,hash,salt,PBKDF2_ITERATIONS).run();
+  const created=await env.DB.prepare("INSERT INTO admins(id,email,display_name,password_hash,password_salt,password_iterations,role,status) SELECT ?,?,?,?,?,?, 'owner','active' WHERE NOT EXISTS (SELECT 1 FROM admins) RETURNING id").bind(id,email,name,hash,salt,PBKDF2_ITERATIONS).first();
+  if(!created) return json({error:"Initial setup has already been completed."},409);
   await audit(env,id,"owner_account_created","admin",id,{email});
   return createSession(id,request,env);
  }
